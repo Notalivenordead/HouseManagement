@@ -1,0 +1,167 @@
+﻿<Page x:Class="HouseManagement.Pages.RequestsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Заявки на ремонт">
+
+    <Grid Background="{StaticResource PrimaryBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Панель управления -->
+        <Border Grid.Row="0" 
+                Background="{StaticResource SecondaryBackgroundBrush}"
+                Padding="10"
+                BorderBrush="LightGray"
+                BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal">
+                <!-- Заголовок -->
+                <TextBlock Text="Заявки на ремонт" 
+                          Style="{StaticResource HeaderTextStyle}"
+                          VerticalAlignment="Center"
+                          Margin="0,0,20,0"/>
+
+                <!-- Кнопка создания новой заявки -->
+                <Button x:Name="CreateRequestButton"
+                        Content="+ Создать заявку"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Padding="10,5"
+                        Click="CreateRequestButton_Click"/>
+
+                <!-- Фильтр по статусу -->
+                <Label Content="Фильтр по статусу:" 
+                       Style="{StaticResource PrimaryLabelStyle}"
+                       Margin="20,0,5,0"/>
+                <ComboBox x:Name="StatusFilterComboBox"
+                         Style="{StaticResource PrimaryComboBoxStyle}"
+                         Width="150"
+                         SelectionChanged="StatusFilterComboBox_SelectionChanged">
+                    <ComboBoxItem Content="Все заявки" Tag="0"/>
+                    <ComboBoxItem Content="Открыта" Tag="1"/>
+                    <ComboBoxItem Content="В работе" Tag="2"/>
+                    <ComboBoxItem Content="Закрыта" Tag="3"/>
+                </ComboBox>
+
+                <!-- Поиск -->
+                <Label Content="Поиск:" 
+                       Style="{StaticResource PrimaryLabelStyle}"
+                       Margin="20,0,5,0"/>
+                <TextBox x:Name="SearchTextBox"
+                        Style="{StaticResource PrimaryTextBoxStyle}"
+                        Width="200"
+                        TextChanged="SearchTextBox_TextChanged"/>
+
+                <Button x:Name="RefreshButton"
+                        Content="Обновить"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Margin="10,0,0,0"
+                        Padding="10,5"
+                        Click="RefreshButton_Click"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Список заявок -->
+        <ScrollViewer Grid.Row="1" 
+                     VerticalScrollBarVisibility="Auto"
+                     Margin="10">
+            <ItemsControl x:Name="RequestsItemsControl">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource EventCardStyle}"
+                               Margin="0,0,0,10"
+                               MouseUp="RequestCard_MouseUp"
+                               Tag="{Binding RequestId}"
+                               Cursor="Hand">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Индикатор статуса -->
+                                <Border Grid.Column="0" 
+                                       Width="10" 
+                                       Background="{Binding StatusColor}"/>
+
+                                <!-- Информация о заявке -->
+                                <StackPanel Grid.Column="1" 
+                                           Margin="15,10">
+                                    <TextBlock Text="{Binding ProblemDescription}"
+                                              Style="{StaticResource HeaderTextStyle}"
+                                              TextWrapping="Wrap"
+                                              MaxWidth="600"/>
+
+                                    <StackPanel Orientation="Horizontal" 
+                                               Margin="0,5,0,0">
+                                        <TextBlock Text="Статус: "
+                                                  Style="{StaticResource NormalTextStyle}"/>
+                                        <TextBlock Text="{Binding StatusName}"
+                                                  Style="{StaticResource NormalTextStyle}"
+                                                  Foreground="{Binding StatusColor}"
+                                                  FontWeight="Bold"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" 
+                                               Margin="0,5,0,0">
+                                        <TextBlock Text="Адрес: "
+                                                  Style="{StaticResource NormalTextStyle}"/>
+                                        <TextBlock Text="{Binding Address}"
+                                                  Style="{StaticResource NormalTextStyle}"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" 
+                                               Margin="0,5,0,0">
+                                        <TextBlock Text="Заявитель: "
+                                                  Style="{StaticResource NormalTextStyle}"/>
+                                        <TextBlock Text="{Binding CreatedByUser}"
+                                                  Style="{StaticResource NormalTextStyle}"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" 
+                                               Margin="0,5,0,0">
+                                        <TextBlock Text="Дата создания: "
+                                                  Style="{StaticResource NormalTextStyle}"/>
+                                        <TextBlock Text="{Binding CreatedDate, StringFormat=dd.MM.yyyy HH:mm}"
+                                                  Style="{StaticResource NormalTextStyle}"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" 
+                                               Margin="0,5,0,0">
+                                        <TextBlock Text="Ответственный: "
+                                                  Style="{StaticResource NormalTextStyle}"/>
+                                        <TextBlock Text="{Binding AssignedToUser}"
+                                                  Style="{StaticResource NormalTextStyle}"/>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <!-- Кнопка закрытия заявки (только для админа/руководителя) -->
+                                <Button Grid.Column="2"
+                                       x:Name="CloseRequestButton"
+                                       Content="Закрыть"
+                                       Margin="0,0,10,0"
+                                       Tag="{Binding RequestId}"
+                                       Click="CloseRequestButton_Click"
+                                       Visibility="{Binding CanClose, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                            <Setter Property="Background" Value="#FF67BA80"/>
+                                            <Setter Property="Foreground" Value="White"/>
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding CanClose}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</Page>

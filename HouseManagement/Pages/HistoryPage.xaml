@@ -1,0 +1,169 @@
+﻿<Page x:Class="HouseManagement.Pages.HistoryPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="История заявок">
+
+    <Grid Background="{StaticResource PrimaryBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Панель управления -->
+        <Border Grid.Row="0" 
+                Background="{StaticResource SecondaryBackgroundBrush}"
+                Padding="10"
+                BorderBrush="LightGray"
+                BorderThickness="0,0,0,1">
+            <StackPanel>
+                <!-- Заголовок -->
+                <TextBlock x:Name="PageTitleTextBlock"
+                          Text="История заявок" 
+                          Style="{StaticResource HeaderTextStyle}"
+                          VerticalAlignment="Center"
+                          Margin="0,0,0,10"/>
+
+                <!-- Панель фильтров -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Фильтр по статусу -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Label Content="Статус:" 
+                               Style="{StaticResource PrimaryLabelStyle}"/>
+                        <ComboBox x:Name="StatusFilterComboBox"
+                                 Style="{StaticResource PrimaryComboBoxStyle}"
+                                 Width="150"
+                                 SelectionChanged="StatusFilterComboBox_SelectionChanged">
+                            <ComboBoxItem Content="Все заявки" Tag="0"/>
+                            <ComboBoxItem Content="Открыта" Tag="1"/>
+                            <ComboBoxItem Content="В работе" Tag="2"/>
+                            <ComboBoxItem Content="Закрыта" Tag="3"/>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <!-- Фильтр по исполнителю (только для сотрудников) -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                               x:Name="ExecutorFilterPanel" 
+                               Margin="20,0,0,0"
+                               Visibility="Collapsed">
+                        <Label Content="Исполнитель:" 
+                               Style="{StaticResource PrimaryLabelStyle}"/>
+                        <ComboBox x:Name="ExecutorFilterComboBox"
+                                 Style="{StaticResource PrimaryComboBoxStyle}"
+                                 Width="200"
+                                 DisplayMemberPath="FullName"
+                                 SelectionChanged="ExecutorFilterComboBox_SelectionChanged"/>
+                    </StackPanel>
+
+                    <!-- Фильтр по заявителю (только для сотрудников) -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
+                               x:Name="RequesterFilterPanel" 
+                               Margin="20,0,0,0"
+                               Visibility="Collapsed">
+                        <Label Content="Заявитель:" 
+                               Style="{StaticResource PrimaryLabelStyle}"/>
+                        <ComboBox x:Name="RequesterFilterComboBox"
+                                 Style="{StaticResource PrimaryComboBoxStyle}"
+                                 Width="200"
+                                 DisplayMemberPath="FullName"
+                                 SelectionChanged="RequesterFilterComboBox_SelectionChanged"/>
+                    </StackPanel>
+
+                    <!-- Период (только для сотрудников) -->
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center"
+                               x:Name="PeriodFilterPanel" 
+                               Margin="20,0,0,0"
+                               Visibility="Collapsed">
+                        <Label Content="Период:" 
+                               Style="{StaticResource PrimaryLabelStyle}"/>
+                        <DatePicker x:Name="StartDatePicker"
+                                   Width="120"
+                                   Margin="5,0,5,0"
+                                   SelectedDateChanged="DatePicker_SelectedDateChanged"/>
+                        <Label Content="-" 
+                               Style="{StaticResource PrimaryLabelStyle}"
+                               VerticalAlignment="Center"/>
+                        <DatePicker x:Name="EndDatePicker"
+                                   Width="120"
+                                   Margin="5,0,20,0"
+                                   SelectedDateChanged="DatePicker_SelectedDateChanged"/>
+                    </StackPanel>
+
+                    <!-- Кнопка обновления -->
+                    <Button Grid.Column="4"
+                           x:Name="RefreshButton"
+                           Content="Обновить"
+                           Style="{StaticResource PrimaryButtonStyle}"
+                           Padding="10,5"
+                           VerticalAlignment="Center"
+                           Click="RefreshButton_Click"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Список заявок -->
+        <DataGrid x:Name="HistoryDataGrid"
+                 Grid.Row="1"
+                 Style="{StaticResource DataGridStyle}"
+                 AutoGenerateColumns="False"
+                 CanUserAddRows="False"
+                 CanUserDeleteRows="False"
+                 IsReadOnly="True"
+                 SelectionMode="Single"
+                 SelectionUnit="FullRow"
+                 Margin="10">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID" 
+                                   Binding="{Binding RequestId}" 
+                                   Width="Auto"
+                                   MinWidth="50"/>
+                <DataGridTextColumn Header="Дата создания" 
+                                   Binding="{Binding CreatedDate, StringFormat=dd.MM.yyyy HH:mm}" 
+                                   Width="Auto"
+                                   MinWidth="120"/>
+                <DataGridTextColumn Header="Адрес" 
+                                   Binding="{Binding Address}" 
+                                   Width="*"/>
+                <DataGridTextColumn Header="Заявитель" 
+                                   Binding="{Binding CreatedByUser}" 
+                                   Width="Auto"
+                                   MinWidth="150"/>
+                <DataGridTextColumn Header="Проблема" 
+                                   Binding="{Binding ProblemDescription}" 
+                                   Width="250"/>
+                <DataGridTextColumn Header="Исполнитель" 
+                                   Binding="{Binding AssignedToUser}" 
+                                   Width="Auto"
+                                   MinWidth="150"/>
+                <DataGridTextColumn Header="Статус" 
+                                   Width="Auto"
+                                   MinWidth="100">
+                    <DataGridTextColumn.Binding>
+                        <Binding Path="StatusName">
+                            <Binding.StringFormat>
+                                {0}
+                            </Binding.StringFormat>
+                        </Binding>
+                    </DataGridTextColumn.Binding>
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{Binding StatusColor}"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="Дата закрытия" 
+                                   Binding="{Binding ClosedDate, StringFormat=dd.MM.yyyy HH:mm}" 
+                                   Width="Auto"
+                                   MinWidth="120"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</Page>

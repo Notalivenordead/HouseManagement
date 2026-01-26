@@ -1,0 +1,261 @@
+﻿<Window x:Class="HouseManagement.Windows.AddEditRequest"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Редактирование заявки"
+        Height="700"
+        Width="700"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+    </Window.Resources>
+
+    <Grid Background="{StaticResource PrimaryBackgroundBrush}"
+          Margin="10">
+        <StackPanel>
+            <!-- Заголовок окна -->
+            <TextBlock x:Name="WindowTitleTextBlock"
+                      Text="Редактирование заявки"
+                      Style="{StaticResource HeaderTextStyle}"
+                      Margin="0,0,0,20"/>
+
+            <!-- Основная форма -->
+            <Border Style="{StaticResource EventCardStyle}"
+                   Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Адрес -->
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Content="Адрес:*"
+                               Style="{StaticResource PrimaryLabelStyle}"/>
+
+                        <StackPanel Grid.Column="1">
+                            <ComboBox x:Name="AddressComboBox"
+                                     Style="{StaticResource PrimaryComboBoxStyle}"
+                                     DisplayMemberPath="FullAddress"
+                                     SelectionChanged="AddressComboBox_SelectionChanged"/>
+
+                            <!-- Только для чтения адрес при редактировании -->
+                            <TextBlock x:Name="AddressTextBlock"
+                                      Style="{StaticResource NormalTextStyle}"
+                                      Margin="5"
+                                      Visibility="Collapsed"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- ФИО заявителя -->
+                    <Grid Grid.Row="1" Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Content="ФИО заявителя:*"
+                               Style="{StaticResource PrimaryLabelStyle}"/>
+
+                        <ComboBox x:Name="ResidentComboBox"
+                                 Grid.Column="1"
+                                 Style="{StaticResource PrimaryComboBoxStyle}"
+                                 DisplayMemberPath="FullName"
+                                 SelectionChanged="ResidentComboBox_SelectionChanged"/>
+                    </Grid>
+
+                    <!-- Контактный телефон -->
+                    <Grid Grid.Row="2" Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Content="Контактный телефон:*"
+                               Style="{StaticResource PrimaryLabelStyle}"/>
+
+                        <TextBox x:Name="PhoneTextBox"
+                                Grid.Column="1"
+                                Style="{StaticResource PrimaryTextBoxStyle}"
+                                IsReadOnly="True"/>
+                    </Grid>
+
+                    <!-- Описание проблемы -->
+                    <Grid Grid.Row="3" Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Content="Описание проблемы:*"
+                               Style="{StaticResource PrimaryLabelStyle}"/>
+
+                        <TextBox x:Name="DescriptionTextBox"
+                                Grid.Column="1"
+                                Style="{StaticResource PrimaryTextBoxStyle}"
+                                Height="80"
+                                TextWrapping="Wrap"
+                                AcceptsReturn="True"
+                                VerticalScrollBarVisibility="Auto"/>
+                    </Grid>
+
+                    <!-- Ответственный исполнитель (только для админа/руководителя/сотрудника) -->
+                    <Grid Grid.Row="4" Margin="0,10,0,0"
+                         x:Name="AssignedUserGrid"
+                         Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Content="Ответственный исполнитель:"
+                               Style="{StaticResource PrimaryLabelStyle}"/>
+
+                        <ComboBox x:Name="AssignedUserComboBox"
+                                 Grid.Column="1"
+                                 Style="{StaticResource PrimaryComboBoxStyle}"
+                                 DisplayMemberPath="FullName"
+                                 SelectionChanged="AssignedUserComboBox_SelectionChanged"/>
+                    </Grid>
+
+                    <!-- Статус заявки (только для чтения для всех) -->
+                    <Grid Grid.Row="5" Margin="0,10,0,0"
+                         x:Name="StatusGrid"
+                         Visibility="Visible">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Content="Статус заявки:"
+                               Style="{StaticResource PrimaryLabelStyle}"/>
+
+                        <TextBlock x:Name="StatusTextBlock"
+                                 Grid.Column="1"
+                                 Style="{StaticResource NormalTextStyle}"
+                                 Margin="5"
+                                 VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <!-- Информация только для чтения при редактировании -->
+                    <Grid Grid.Row="6" Margin="0,15,0,0"
+                         x:Name="ReadOnlyInfoGrid"
+                         Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Content="Информация:"
+                               Style="{StaticResource PrimaryLabelStyle}"
+                               FontWeight="Bold"/>
+
+                        <StackPanel Grid.Column="1">
+                            <!-- Дата создания -->
+                            <Grid Margin="0,5,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Text="Дата создания:"
+                                          Style="{StaticResource NormalTextStyle}"
+                                          FontWeight="Bold"/>
+
+                                <TextBlock x:Name="CreatedDateTextBlock"
+                                          Grid.Column="1"
+                                          Style="{StaticResource NormalTextStyle}"
+                                          Margin="5,0,0,0"/>
+                            </Grid>
+
+                            <!-- Создатель заявки -->
+                            <Grid Margin="0,5,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Text="Создатель:"
+                                          Style="{StaticResource NormalTextStyle}"
+                                          FontWeight="Bold"/>
+
+                                <TextBlock x:Name="CreatedByTextBlock"
+                                          Grid.Column="1"
+                                          Style="{StaticResource NormalTextStyle}"
+                                          Margin="5,0,0,0"/>
+                            </Grid>
+
+                            <!-- Текущий ответственный -->
+                            <Grid Margin="0,5,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Text="Ответственный:"
+                                          Style="{StaticResource NormalTextStyle}"
+                                          FontWeight="Bold"/>
+
+                                <TextBlock x:Name="CurrentAssignedTextBlock"
+                                          Grid.Column="1"
+                                          Style="{StaticResource NormalTextStyle}"
+                                          Margin="5,0,0,0"/>
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Сообщение об ошибках -->
+                    <TextBlock x:Name="ErrorTextBlock"
+                              Grid.Row="7"
+                              Foreground="Red"
+                              Margin="0,15,0,0"
+                              TextWrapping="Wrap"
+                              Visibility="Collapsed"/>
+
+                    <!-- Кнопки -->
+                    <StackPanel Grid.Row="8"
+                               Orientation="Horizontal"
+                               HorizontalAlignment="Right"
+                               Margin="0,20,0,0">
+                        <Button x:Name="SaveButton"
+                                Content="Сохранить"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Padding="15,8"
+                                Click="SaveButton_Click"/>
+
+                        <Button x:Name="DeleteButton"
+                                Content="Удалить"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Padding="15,8"
+                                Margin="10,0,0,0"
+                                Background="Red"
+                                Foreground="White"
+                                Click="DeleteButton_Click"
+                                Visibility="Collapsed"/>
+
+                        <Button x:Name="CancelButton"
+                                Content="Отмена"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Padding="15,8"
+                                Margin="10,0,0,0"
+                                Click="CancelButton_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </Grid>
+</Window>

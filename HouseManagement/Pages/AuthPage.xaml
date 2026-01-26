@@ -1,0 +1,78 @@
+﻿<Page x:Class="HouseManagement.Pages.AuthPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Авторизация">
+
+    <Grid Background="{StaticResource PrimaryBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="1" 
+                Background="{StaticResource SecondaryBackgroundBrush}"
+                Padding="40"
+                Margin="20"
+                Width="450"
+                HorizontalAlignment="Center"
+                CornerRadius="5"
+                BorderBrush="{StaticResource AccentBrush}"
+                BorderThickness="1">
+
+            <StackPanel>
+                <!-- Заголовок -->
+                <TextBlock Text="Вход в систему" 
+                          Style="{StaticResource HeaderTextStyle}"
+                          HorizontalAlignment="Center"
+                          Margin="0,0,0,30"/>
+
+                <!-- Логотип -->
+                <Image Source="../Resources/logo.png" 
+                       Width="80" 
+                       Height="80" 
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,20"/>
+
+                <!-- Поле логина -->
+                <Label Content="Логин:" 
+                       Style="{StaticResource PrimaryLabelStyle}"/>
+                <TextBox x:Name="LoginTextBox" 
+                        Style="{StaticResource PrimaryTextBoxStyle}"
+                        Height="40"
+                        KeyDown="LoginTextBox_KeyDown"/>
+
+                <!-- Поле пароля -->
+                <Label Content="Пароль:" 
+                       Style="{StaticResource PrimaryLabelStyle}"
+                       Margin="0,15,0,0"/>
+                <PasswordBox x:Name="PasswordBox" 
+                            Height="40"
+                            FontFamily="{StaticResource MainFontFamily}"
+                            FontSize="14"
+                            BorderBrush="Gray"
+                            BorderThickness="1"
+                            Padding="5"
+                            Margin="5"
+                            PasswordChanged="PasswordBox_PasswordChanged"
+                            KeyDown="PasswordBox_KeyDown"/>
+
+                <!-- Кнопка входа -->
+                <Button x:Name="LoginButton" 
+                        Content="Войти" 
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Height="45"
+                        Margin="0,30,0,15"
+                        Click="LoginButton_Click"/>
+
+                <!-- Информационный текст -->
+                <TextBlock Text="Для входа в систему управления жилищным фондом введите ваш логин и пароль."
+                          Style="{StaticResource SmallTextStyle}"
+                          TextWrapping="Wrap"
+                          Margin="0,20,0,0"
+                          TextAlignment="Center"
+                          Foreground="#666666"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Page>

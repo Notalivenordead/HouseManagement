@@ -1,0 +1,94 @@
+﻿<Window x:Class="HouseManagement.Windows.AddEditBuildingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Редактирование адреса"
+        Height="300"
+        Width="500"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+
+    <Grid Background="{StaticResource PrimaryBackgroundBrush}"
+          Margin="10">
+        <StackPanel>
+            <!-- Заголовок окна -->
+            <TextBlock x:Name="WindowTitleTextBlock"
+                      Text="Редактирование адреса"
+                      Style="{StaticResource HeaderTextStyle}"
+                      Margin="0,0,0,20"/>
+
+            <!-- Основная форма -->
+            <Border Style="{StaticResource EventCardStyle}"
+                   Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Адрес -->
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Content="Адрес:*"
+                               Style="{StaticResource PrimaryLabelStyle}"/>
+
+                        <TextBox x:Name="AddressTextBox"
+                                Grid.Column="1"
+                                Style="{StaticResource PrimaryTextBoxStyle}"
+                                MaxLength="200"/>
+                    </Grid>
+
+                    <!-- Количество квартир (только для чтения при редактировании) -->
+                    <Grid Grid.Row="1" Margin="0,15,0,0" 
+                          x:Name="ApartmentCountGrid"
+                          Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Content="Количество квартир:"
+                               Style="{StaticResource PrimaryLabelStyle}"/>
+
+                        <TextBlock x:Name="ApartmentCountTextBlock"
+                                 Grid.Column="1"
+                                 Style="{StaticResource NormalTextStyle}"
+                                 Margin="5"
+                                 VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <!-- Сообщение об ошибках -->
+                    <TextBlock x:Name="ErrorTextBlock"
+                              Grid.Row="2"
+                              Foreground="Red"
+                              Margin="0,15,0,0"
+                              TextWrapping="Wrap"
+                              Visibility="Collapsed"/>
+
+                    <!-- Кнопки -->
+                    <StackPanel Grid.Row="3"
+                               Orientation="Horizontal"
+                               HorizontalAlignment="Right"
+                               Margin="0,20,0,0">
+                        <Button x:Name="SaveButton"
+                                Content="Сохранить"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Padding="15,8"
+                                Click="SaveButton_Click"/>
+                        <Button x:Name="CancelButton"
+                                Content="Отмена"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Padding="15,8"
+                                Margin="10,0,0,0"
+                                Click="CancelButton_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </Grid>
+</Window>

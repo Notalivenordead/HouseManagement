@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="82473ff27e5e4befbf44ff184636c826" Name="Diagram1">
+        <EntityTypeShape EntityType="Model.Apartments" Width="1.5" PointX="5.25" PointY="4.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="Model.Buildings" Width="1.5" PointX="3" PointY="0.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="Model.Debts" Width="1.5" PointX="7.5" PointY="3.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="Model.Payments" Width="1.5" PointX="7.5" PointY="5.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="Model.Requests" Width="1.5" PointX="10.5" PointY="4.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="Model.RequestStatuses" Width="1.5" PointX="8.25" PointY="0.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="Model.Roles" Width="1.5" PointX="0.75" PointY="4.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="Model.Users" Width="1.5" PointX="3" PointY="4.125" IsExpanded="true" />
+        <AssociationConnector Association="Model.FK__Apartment__Build__38996AB5" ManuallyRouted="false" />
+        <AssociationConnector Association="Model.FK__Apartment__Owner__398D8EEE" ManuallyRouted="false" />
+        <AssociationConnector Association="Model.FK__Debts__Apartment__3A81B327" ManuallyRouted="false" />
+        <AssociationConnector Association="Model.FK__Payments__Apartm__3B75D760" ManuallyRouted="false" />
+        <AssociationConnector Association="Model.FK__Requests__Apartm__3C69FB99" ManuallyRouted="false" />
+        <AssociationConnector Association="Model.FK__Requests__Assign__3D5E1FD2" ManuallyRouted="false" />
+        <AssociationConnector Association="Model.FK__Requests__Create__3E52440B" ManuallyRouted="false" />
+        <AssociationConnector Association="Model.FK__Requests__Status__3F466844" ManuallyRouted="false" />
+        <AssociationConnector Association="Model.FK__Users__RoleId__403A8C7D" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

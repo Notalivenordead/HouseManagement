@@ -1,0 +1,247 @@
+﻿<Page x:Class="HouseManagement.Pages.DebtsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Мои долги">
+
+    <Grid Background="{StaticResource PrimaryBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <Border Grid.Row="0" 
+                Background="{StaticResource SecondaryBackgroundBrush}"
+                Padding="10"
+                BorderBrush="LightGray"
+                BorderThickness="0,0,0,1">
+            <StackPanel>
+                <TextBlock Text="Мои долги" 
+                          Style="{StaticResource HeaderTextStyle}"
+                          VerticalAlignment="Center"/>
+
+                <!-- Информация о квартире -->
+                <TextBlock x:Name="ApartmentInfoTextBlock"
+                          Style="{StaticResource NormalTextStyle}"
+                          Margin="0,10,0,0"
+                          TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Основная информация о долгах -->
+        <ScrollViewer Grid.Row="1" 
+                     VerticalScrollBarVisibility="Auto"
+                     Margin="10">
+            <StackPanel>
+                <!-- Карточка водоснабжения -->
+                <Border Style="{StaticResource EventCardStyle}"
+                       Margin="0,0,0,15">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Заголовок карточки -->
+                        <Border Grid.Row="0"
+                               Background="{StaticResource AccentBrush}"
+                               Padding="10"
+                               CornerRadius="3,3,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="💧"
+                                          FontSize="20"
+                                          Margin="0,0,10,0"/>
+                                <TextBlock Text="Водоснабжение"
+                                          Style="{StaticResource HeaderTextStyle}"
+                                          Foreground="White"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Сумма долга -->
+                        <StackPanel Grid.Row="1"
+                                   Orientation="Horizontal"
+                                   HorizontalAlignment="Center"
+                                   Margin="20,15">
+                            <TextBlock Text="Сумма долга:"
+                                      Style="{StaticResource HeaderTextStyle}"/>
+                            <TextBlock x:Name="WaterDebtTextBlock"
+                                      Style="{StaticResource HeaderTextStyle}"
+                                      Foreground="Red"
+                                      Margin="10,0,0,0"/>
+                        </StackPanel>
+
+                        <!-- Детализация -->
+                        <StackPanel Grid.Row="2"
+                                   Margin="20,0,20,20">
+                            <TextBlock Text="* Долг за водоснабжение включает в себя:"
+                                      Style="{StaticResource NormalTextStyle}"
+                                      Margin="0,0,0,5"/>
+                            <TextBlock Text="  - Холодное водоснабжение"
+                                      Style="{StaticResource NormalTextStyle}"
+                                      Margin="20,0,0,2"/>
+                            <TextBlock Text="  - Горячее водоснабжение"
+                                      Style="{StaticResource NormalTextStyle}"
+                                      Margin="20,0,0,2"/>
+                            <TextBlock Text="  - Водоотведение"
+                                      Style="{StaticResource NormalTextStyle}"
+                                      Margin="20,0,0,10"/>
+
+                            <TextBlock Text="** Оплата должна быть произведена до 10 числа каждого месяца."
+                                      Style="{StaticResource SmallTextStyle}"
+                                      FontStyle="Italic"
+                                      Foreground="Gray"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Карточка электроснабжения -->
+                <Border Style="{StaticResource EventCardStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Заголовок карточки -->
+                        <Border Grid.Row="0"
+                               Background="{StaticResource AccentBrush}"
+                               Padding="10"
+                               CornerRadius="3,3,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="⚡"
+                                          FontSize="20"
+                                          Margin="0,0,10,0"/>
+                                <TextBlock Text="Электроснабжение"
+                                          Style="{StaticResource HeaderTextStyle}"
+                                          Foreground="White"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Сумма долга -->
+                        <StackPanel Grid.Row="1"
+                                   Orientation="Horizontal"
+                                   HorizontalAlignment="Center"
+                                   Margin="20,15">
+                            <TextBlock Text="Сумма долга:"
+                                      Style="{StaticResource HeaderTextStyle}"/>
+                            <TextBlock x:Name="ElectricityDebtTextBlock"
+                                      Style="{StaticResource HeaderTextStyle}"
+                                      Foreground="Red"
+                                      Margin="10,0,0,0"/>
+                        </StackPanel>
+
+                        <!-- Детализация -->
+                        <StackPanel Grid.Row="2"
+                                   Margin="20,0,20,20">
+                            <TextBlock Text="* Долг за электроснабжение включает в себя:"
+                                      Style="{StaticResource NormalTextStyle}"
+                                      Margin="0,0,0,5"/>
+                            <TextBlock Text="  - Потребление электроэнергии"
+                                      Style="{StaticResource NormalTextStyle}"
+                                      Margin="20,0,0,2"/>
+                            <TextBlock Text="  - Обслуживание электрооборудования"
+                                      Style="{StaticResource NormalTextStyle}"
+                                      Margin="20,0,0,2"/>
+                            <TextBlock Text="  - Освещение общедомовых помещений"
+                                      Style="{StaticResource NormalTextStyle}"
+                                      Margin="20,0,0,10"/>
+
+                            <TextBlock Text="** Оплата должна быть произведена до 15 числа каждого месяца."
+                                      Style="{StaticResource SmallTextStyle}"
+                                      FontStyle="Italic"
+                                      Foreground="Gray"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Карточка общей суммы -->
+                <Border Style="{StaticResource EventCardStyle}"
+                       Margin="0,15,0,0"
+                       BorderBrush="Red"
+                       BorderThickness="2">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Заголовок карточки -->
+                        <Border Grid.Row="0"
+                               Background="Red"
+                               Padding="10"
+                               CornerRadius="3,3,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="💰"
+                                          FontSize="20"
+                                          Margin="0,0,10,0"/>
+                                <TextBlock Text="Общая сумма долга"
+                                          Style="{StaticResource HeaderTextStyle}"
+                                          Foreground="White"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Общая сумма -->
+                        <StackPanel Grid.Row="1"
+                                   Orientation="Horizontal"
+                                   HorizontalAlignment="Center"
+                                   Margin="20,15">
+                            <TextBlock Text="Итого к оплате:"
+                                      Style="{StaticResource HeaderTextStyle}"
+                                      FontSize="20"/>
+                            <TextBlock x:Name="TotalDebtTextBlock"
+                                      Style="{StaticResource HeaderTextStyle}"
+                                      FontSize="24"
+                                      Foreground="Red"
+                                      Margin="10,0,0,0"/>
+                        </StackPanel>
+
+                        <!-- Информация об оплате -->
+                        <StackPanel Grid.Row="2"
+                                   Margin="20,0,20,20">
+                            <TextBlock Text="Реквизиты для оплаты:"
+                                      Style="{StaticResource NormalTextStyle}"
+                                      FontWeight="Bold"
+                                      Margin="0,0,0,5"/>
+                            <TextBlock x:Name="PaymentDetailsTextBlock"
+                                      Style="{StaticResource NormalTextStyle}"
+                                      TextWrapping="Wrap"
+                                      Margin="0,0,0,10"/>
+
+                            <TextBlock Text="Внимание! При наличии задолженности более 3 месяцев может быть ограничено предоставление услуг."
+                                      Style="{StaticResource SmallTextStyle}"
+                                      FontStyle="Italic"
+                                      Foreground="Red"
+                                      TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Кнопки управления -->
+        <Border Grid.Row="2"
+                Background="{StaticResource SecondaryBackgroundBrush}"
+                Padding="10"
+                BorderBrush="LightGray"
+                BorderThickness="1,0,0,0">
+            <StackPanel Orientation="Horizontal"
+                       HorizontalAlignment="Right">
+                <Button x:Name="PrintButton"
+                        Content="📄 Распечатать"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Padding="15,8"
+                        Click="PrintButton_Click"/>
+                <Button x:Name="RefreshButton"
+                        Content="🔄 Обновить"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Padding="15,8"
+                        Margin="10,0,0,0"
+                        Click="RefreshButton_Click"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Page>
