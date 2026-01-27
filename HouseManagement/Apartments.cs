@@ -18,7 +18,6 @@ namespace HouseManagement
         public Apartments()
         {
             this.Debts = new HashSet<Debts>();
-            this.Payments = new HashSet<Payments>();
             this.Requests = new HashSet<Requests>();
         }
     
@@ -31,8 +30,6 @@ namespace HouseManagement
         public virtual Users Users { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Debts> Debts { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<Payments> Payments { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Requests> Requests { get; set; }
     }

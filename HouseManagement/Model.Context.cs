@@ -28,7 +28,6 @@ namespace HouseManagement
         public virtual DbSet<Apartments> Apartments { get; set; }
         public virtual DbSet<Buildings> Buildings { get; set; }
         public virtual DbSet<Debts> Debts { get; set; }
-        public virtual DbSet<Payments> Payments { get; set; }
         public virtual DbSet<Requests> Requests { get; set; }
         public virtual DbSet<RequestStatuses> RequestStatuses { get; set; }
         public virtual DbSet<Roles> Roles { get; set; }

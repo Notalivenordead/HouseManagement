@@ -315,13 +315,11 @@ namespace HouseManagement.Windows
 
         private void LoadEmployees(Entities context)
         {
-            // Загружаем только сотрудников (роли 1-3)
             var employees = context.Users
-                .Where(u => u.RoleId == 1 || u.RoleId == 2 || u.RoleId == 3)
+                .Where(u => u.RoleId == 3)
                 .OrderBy(u => u.FullName)
                 .ToList();
 
-            // Добавляем пустой элемент для "Не назначен"
             var emptyUser = new Users { UserId = 0, FullName = "Не назначен" };
             var userList = new List<Users> { emptyUser };
             userList.AddRange(employees);
@@ -339,8 +337,8 @@ namespace HouseManagement.Windows
             // Загружаем полные данные о заявке
             var request = context.Requests
                 .Include("Apartments.Buildings")
-                .Include("Users")   // Создатель (Users - житель)
-                .Include("Users1")  // Ответственный (Users1 - сотрудник)
+                .Include("Users")
+                .Include("Users1")
                 .Include("RequestStatuses")
                 .FirstOrDefault(r => r.RequestId == _request.RequestId);
 

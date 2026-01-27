@@ -312,11 +312,6 @@ namespace HouseManagement.Pages
             ApplyFilters();
         }
 
-        private void RefreshButton_Click(object sender, RoutedEventArgs e)
-        {
-            LoadBuildings();
-        }
-
         // Метод для проверки прав на редактирование адресов
         private bool CanEditBuildings()
         {

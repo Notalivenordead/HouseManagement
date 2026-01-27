@@ -122,15 +122,29 @@ namespace HouseManagement.Windows
             // Проверка логина на уникальность
             using (var context = new Entities())
             {
+                string login = LoginTextBox.Text.Trim();
                 var existingUser = context.Users
-                    .FirstOrDefault(u => u.Login == LoginTextBox.Text.Trim() &&
-                                       (!_isEditMode || u.UserId != _staff.UserId));
+                    .FirstOrDefault(u => u.Login == login);
 
-                if (existingUser != null)
+                if (_isEditMode)
                 {
-                    ShowError("Пользователь с таким логином уже существует.");
-                    LoginTextBox.Focus();
-                    return false;
+                    // В режиме редактирования: проверяем, существует ли другой пользователь с таким логином
+                    if (existingUser != null && existingUser.UserId != _staff.UserId)
+                    {
+                        ShowError("Пользователь с таким логином уже существует.");
+                        LoginTextBox.Focus();
+                        return false;
+                    }
+                }
+                else
+                {
+                    // В режиме добавления: просто проверяем, существует ли пользователь с таким логином
+                    if (existingUser != null)
+                    {
+                        ShowError("Пользователь с таким логином уже существует.");
+                        LoginTextBox.Focus();
+                        return false;
+                    }
                 }
             }
 

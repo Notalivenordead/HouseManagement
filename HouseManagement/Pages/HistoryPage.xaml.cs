@@ -15,11 +15,11 @@ namespace HouseManagement.Pages
         private List<RequestHistoryViewModel> _filteredRequests;
         private List<Users> _allExecutors;
         private List<Users> _allRequesters;
+        private List<BuildingAddressViewModel> _allAddresses;
         private int? _selectedExecutorId;
         private int? _selectedRequesterId;
         private int? _selectedStatusId;
-        private DateTime? _startDate;
-        private DateTime? _endDate;
+        private int? _selectedAddressId;
 
         public class RequestHistoryViewModel
         {
@@ -28,11 +28,21 @@ namespace HouseManagement.Pages
             public int StatusId { get; set; }
             public string StatusName { get; set; }
             public Brush StatusColor { get; set; }
-            public string Address { get; set; }
+            public string FullAddress { get; set; }
+            public string BuildingAddress { get; set; }
+            public int? BuildingId { get; set; }
+            public int? ApartmentNumber { get; set; }
             public string CreatedByUser { get; set; }
             public DateTime CreatedDate { get; set; }
             public string AssignedToUser { get; set; }
             public DateTime? ClosedDate { get; set; }
+        }
+
+        public class BuildingAddressViewModel
+        {
+            public int BuildingId { get; set; }
+            public string Address { get; set; }
+            public override string ToString() => Address;
         }
 
         public HistoryPage(MainWindow mainWindow)
@@ -58,12 +68,7 @@ namespace HouseManagement.Pages
                 // Для сотрудников показываем дополнительные фильтры
                 ExecutorFilterPanel.Visibility = Visibility.Visible;
                 RequesterFilterPanel.Visibility = Visibility.Visible;
-                PeriodFilterPanel.Visibility = Visibility.Visible;
             }
-
-            // Устанавливаем период по умолчанию (последние 30 дней)
-            StartDatePicker.SelectedDate = DateTime.Today.AddDays(-30);
-            EndDatePicker.SelectedDate = DateTime.Today;
         }
 
         private void LoadData()
@@ -73,10 +78,12 @@ namespace HouseManagement.Pages
                 using (var context = new Entities())
                 {
                     // Загружаем заявки с связанными данными
+                    // Users - исполнитель (AssignedUserId)
+                    // Users1 - заявитель (CreatedByUserId)
                     IQueryable<Requests> query = context.Requests
                         .Include("Apartments.Buildings")
-                        .Include("Users")   // Создатель (Users - житель)
-                        .Include("Users1")  // Ответственный (Users1 - сотрудник)
+                        .Include("Users")   // Исполнитель (AssignedUserId)
+                        .Include("Users1")  // Заявитель (CreatedByUserId)
                         .Include("RequestStatuses");
 
                     // Фильтр по роли пользователя
@@ -85,11 +92,17 @@ namespace HouseManagement.Pages
                         // Житель видит только свои заявки
                         int currentUserId = _mainWindow.CurrentUser.UserId;
                         query = query.Where(r => r.CreatedByUserId == currentUserId);
+
+                        // Для жителя загружаем только адреса его квартир
+                        LoadAddressesForResident(context);
                     }
                     else if (_mainWindow.IsEmployee())
                     {
                         // Для сотрудников загружаем списки исполнителей и заявителей для фильтров
                         LoadFilterData(context);
+
+                        // Загружаем все адреса
+                        LoadAllAddresses(context);
                     }
 
                     // Получаем все заявки
@@ -105,12 +118,18 @@ namespace HouseManagement.Pages
                             StatusId = r.StatusId ?? 0,
                             StatusName = r.RequestStatuses?.StatusName ?? "Не указан",
                             StatusColor = GetStatusColor(r.StatusId ?? 0),
-                            Address = (r.Apartments?.Buildings?.Address ?? "Адрес не указан") +
-                                     ", кв. " + (r.Apartments?.ApartmentNumber.ToString() ?? "?"),
-                            CreatedByUser = r.Users?.FullName ?? "Не указан",
+                            FullAddress = (r.Apartments?.Buildings?.Address ?? "Адрес не указан") +
+                                         (r.Apartments?.ApartmentNumber != null ?
+                                          $", кв. {r.Apartments.ApartmentNumber}" : ""),
+                            BuildingAddress = r.Apartments?.Buildings?.Address ?? "Адрес не указан",
+                            BuildingId = r.Apartments?.Buildings?.BuildingId,
+                            ApartmentNumber = r.Apartments?.ApartmentNumber,
+                            // Users1 - заявитель (CreatedByUserId)
+                            CreatedByUser = r.Users1?.FullName ?? "Не указан",
                             CreatedDate = r.CreatedDate ?? DateTime.Now,
-                            AssignedToUser = r.Users1?.FullName ?? "Не назначен",
-                            ClosedDate = r.StatusId == 3 ? (r.CreatedDate?.AddHours(2) ?? r.CreatedDate) : null // Для примера: дата закрытия = дата создания + 2 часа
+                            // Users - исполнитель (AssignedUserId)
+                            AssignedToUser = r.Users?.FullName ?? "Не назначен",
+                            ClosedDate = GetClosedDate(r)
                         })
                         .ToList();
 
@@ -123,11 +142,20 @@ namespace HouseManagement.Pages
             }
         }
 
+        private DateTime? GetClosedDate(Requests request)
+        {
+            // Здесь можно реализовать логику определения даты закрытия
+            // Например, если статус "Закрыт" (3), то использовать дату обновления статуса
+            // В данном примере просто возвращаем null или дату создания + 2 часа для примера
+            return request.StatusId == 3 ?
+                (request.CreatedDate?.AddHours(2) ?? request.CreatedDate) : null;
+        }
+
         private void LoadFilterData(Entities context)
         {
-            // Загружаем список исполнителей (сотрудники - роли 1-3)
+            // Загружаем список исполнителей (только сотрудники - роль 3)
             _allExecutors = context.Users
-                .Where(u => u.RoleId == 1 || u.RoleId == 2 || u.RoleId == 3)
+                .Where(u => u.RoleId == 3) // Только сотрудники с RoleId = 3
                 .OrderBy(u => u.FullName)
                 .ToList();
 
@@ -152,6 +180,75 @@ namespace HouseManagement.Pages
 
             RequesterFilterComboBox.ItemsSource = requesterList;
             RequesterFilterComboBox.SelectedItem = emptyRequester;
+        }
+
+        private void LoadAllAddresses(Entities context)
+        {
+            // Загружаем все уникальные адреса зданий
+            _allAddresses = context.Buildings
+                .OrderBy(b => b.Address)
+                .Select(b => new BuildingAddressViewModel
+                {
+                    BuildingId = b.BuildingId,
+                    Address = b.Address
+                })
+                .ToList();
+
+            // Заполняем комбобокс адресов
+            AddressFilterComboBox.Items.Clear();
+            AddressFilterComboBox.Items.Add(new ComboBoxItem
+            {
+                Content = "Все адреса",
+                Tag = 0
+            });
+
+            foreach (var address in _allAddresses)
+            {
+                AddressFilterComboBox.Items.Add(new ComboBoxItem
+                {
+                    Content = address.Address,
+                    Tag = address.BuildingId
+                });
+            }
+
+            AddressFilterComboBox.SelectedIndex = 0;
+        }
+
+        private void LoadAddressesForResident(Entities context)
+        {
+            if (_mainWindow.CurrentUser == null) return;
+
+            // Загружаем адреса зданий, где у жителя есть квартиры
+            _allAddresses = context.Apartments
+                .Where(a => a.OwnerUserId == _mainWindow.CurrentUser.UserId && a.BuildingId != null)
+                .Select(a => a.Buildings)
+                .Distinct()
+                .OrderBy(b => b.Address)
+                .Select(b => new BuildingAddressViewModel
+                {
+                    BuildingId = b.BuildingId,
+                    Address = b.Address
+                })
+                .ToList();
+
+            // Заполняем комбобокс адресов
+            AddressFilterComboBox.Items.Clear();
+            AddressFilterComboBox.Items.Add(new ComboBoxItem
+            {
+                Content = "Все адреса",
+                Tag = 0
+            });
+
+            foreach (var address in _allAddresses)
+            {
+                AddressFilterComboBox.Items.Add(new ComboBoxItem
+                {
+                    Content = address.Address,
+                    Tag = address.BuildingId
+                });
+            }
+
+            AddressFilterComboBox.SelectedIndex = 0;
         }
 
         private Brush GetStatusColor(int statusId)
@@ -183,6 +280,20 @@ namespace HouseManagement.Pages
                     .ToList();
             }
 
+            // Фильтр по адресу
+            if (_selectedAddressId.HasValue && _selectedAddressId.Value > 0)
+            {
+                var selectedAddress = _allAddresses
+                    .FirstOrDefault(a => a.BuildingId == _selectedAddressId.Value)?.Address;
+
+                if (!string.IsNullOrEmpty(selectedAddress))
+                {
+                    _filteredRequests = _filteredRequests
+                        .Where(r => r.BuildingAddress == selectedAddress)
+                        .ToList();
+                }
+            }
+
             // Фильтр по исполнителю (только для сотрудников)
             if (_mainWindow.IsEmployee() && _selectedExecutorId.HasValue && _selectedExecutorId.Value > 0)
             {
@@ -207,24 +318,6 @@ namespace HouseManagement.Pages
                 {
                     _filteredRequests = _filteredRequests
                         .Where(r => r.CreatedByUser == requesterName)
-                        .ToList();
-                }
-            }
-
-            // Фильтр по периоду (только для сотрудников)
-            if (_mainWindow.IsEmployee())
-            {
-                if (_startDate.HasValue)
-                {
-                    _filteredRequests = _filteredRequests
-                        .Where(r => r.CreatedDate.Date >= _startDate.Value.Date)
-                        .ToList();
-                }
-
-                if (_endDate.HasValue)
-                {
-                    _filteredRequests = _filteredRequests
-                        .Where(r => r.CreatedDate.Date <= _endDate.Value.Date)
                         .ToList();
                 }
             }
@@ -267,6 +360,16 @@ namespace HouseManagement.Pages
             }
         }
 
+        private void AddressFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (AddressFilterComboBox.SelectedItem is ComboBoxItem selectedItem && selectedItem.Tag != null)
+            {
+                int addressId = int.Parse(selectedItem.Tag.ToString());
+                _selectedAddressId = addressId > 0 ? addressId : (int?)null;
+                ApplyFilters();
+            }
+        }
+
         private void ExecutorFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (ExecutorFilterComboBox.SelectedItem is Users selectedUser)
@@ -283,27 +386,6 @@ namespace HouseManagement.Pages
                 _selectedRequesterId = selectedUser.UserId > 0 ? selectedUser.UserId : (int?)null;
                 ApplyFilters();
             }
-        }
-
-        private void DatePicker_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
-        {
-            _startDate = StartDatePicker.SelectedDate;
-            _endDate = EndDatePicker.SelectedDate;
-
-            // Проверяем, чтобы начальная дата не была больше конечной
-            if (_startDate.HasValue && _endDate.HasValue && _startDate > _endDate)
-            {
-                _mainWindow.ShowMessage("Дата начала не может быть больше даты окончания.", "Ошибка");
-                StartDatePicker.SelectedDate = _endDate;
-                return;
-            }
-
-            ApplyFilters();
-        }
-
-        private void RefreshButton_Click(object sender, RoutedEventArgs e)
-        {
-            LoadData();
         }
     }
 }

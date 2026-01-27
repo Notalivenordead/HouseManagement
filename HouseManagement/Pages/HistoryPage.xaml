@@ -41,6 +41,12 @@
                                  Style="{StaticResource PrimaryComboBoxStyle}"
                                  Width="150"
                                  SelectionChanged="StatusFilterComboBox_SelectionChanged">
+                            <ComboBox.ItemContainerStyle>
+                                <Style TargetType="ComboBoxItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                                    <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                </Style>
+                            </ComboBox.ItemContainerStyle>
                             <ComboBoxItem Content="Все заявки" Tag="0"/>
                             <ComboBoxItem Content="Открыта" Tag="1"/>
                             <ComboBoxItem Content="В работе" Tag="2"/>
@@ -48,8 +54,27 @@
                         </ComboBox>
                     </StackPanel>
 
-                    <!-- Фильтр по исполнителю (только для сотрудников) -->
+                    <!-- Фильтр по адресу -->
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                               Margin="20,0,0,0">
+                        <Label Content="Адрес:" 
+                               Style="{StaticResource PrimaryLabelStyle}"/>
+                        <ComboBox x:Name="AddressFilterComboBox"
+                                 Style="{StaticResource PrimaryComboBoxStyle}"
+                                 Width="300"
+                                 SelectionChanged="AddressFilterComboBox_SelectionChanged">
+                            <ComboBox.ItemContainerStyle>
+                                <Style TargetType="ComboBoxItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                                    <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                </Style>
+                            </ComboBox.ItemContainerStyle>
+                            <ComboBoxItem Content="Все адреса" Tag="0"/>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <!-- Фильтр по исполнителю (только для сотрудников) -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
                                x:Name="ExecutorFilterPanel" 
                                Margin="20,0,0,0"
                                Visibility="Collapsed">
@@ -59,11 +84,18 @@
                                  Style="{StaticResource PrimaryComboBoxStyle}"
                                  Width="200"
                                  DisplayMemberPath="FullName"
-                                 SelectionChanged="ExecutorFilterComboBox_SelectionChanged"/>
+                                 SelectionChanged="ExecutorFilterComboBox_SelectionChanged">
+                            <ComboBox.ItemContainerStyle>
+                                <Style TargetType="ComboBoxItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                                    <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                </Style>
+                            </ComboBox.ItemContainerStyle>
+                        </ComboBox>
                     </StackPanel>
 
                     <!-- Фильтр по заявителю (только для сотрудников) -->
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center"
                                x:Name="RequesterFilterPanel" 
                                Margin="20,0,0,0"
                                Visibility="Collapsed">
@@ -73,37 +105,15 @@
                                  Style="{StaticResource PrimaryComboBoxStyle}"
                                  Width="200"
                                  DisplayMemberPath="FullName"
-                                 SelectionChanged="RequesterFilterComboBox_SelectionChanged"/>
+                                 SelectionChanged="RequesterFilterComboBox_SelectionChanged">
+                            <ComboBox.ItemContainerStyle>
+                                <Style TargetType="ComboBoxItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                                    <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                </Style>
+                            </ComboBox.ItemContainerStyle>
+                        </ComboBox>
                     </StackPanel>
-
-                    <!-- Период (только для сотрудников) -->
-                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center"
-                               x:Name="PeriodFilterPanel" 
-                               Margin="20,0,0,0"
-                               Visibility="Collapsed">
-                        <Label Content="Период:" 
-                               Style="{StaticResource PrimaryLabelStyle}"/>
-                        <DatePicker x:Name="StartDatePicker"
-                                   Width="120"
-                                   Margin="5,0,5,0"
-                                   SelectedDateChanged="DatePicker_SelectedDateChanged"/>
-                        <Label Content="-" 
-                               Style="{StaticResource PrimaryLabelStyle}"
-                               VerticalAlignment="Center"/>
-                        <DatePicker x:Name="EndDatePicker"
-                                   Width="120"
-                                   Margin="5,0,20,0"
-                                   SelectedDateChanged="DatePicker_SelectedDateChanged"/>
-                    </StackPanel>
-
-                    <!-- Кнопка обновления -->
-                    <Button Grid.Column="4"
-                           x:Name="RefreshButton"
-                           Content="Обновить"
-                           Style="{StaticResource PrimaryButtonStyle}"
-                           Padding="10,5"
-                           VerticalAlignment="Center"
-                           Click="RefreshButton_Click"/>
                 </Grid>
             </StackPanel>
         </Border>
@@ -129,7 +139,7 @@
                                    Width="Auto"
                                    MinWidth="120"/>
                 <DataGridTextColumn Header="Адрес" 
-                                   Binding="{Binding Address}" 
+                                   Binding="{Binding FullAddress}" 
                                    Width="*"/>
                 <DataGridTextColumn Header="Заявитель" 
                                    Binding="{Binding CreatedByUser}" 
@@ -146,11 +156,7 @@
                                    Width="Auto"
                                    MinWidth="100">
                     <DataGridTextColumn.Binding>
-                        <Binding Path="StatusName">
-                            <Binding.StringFormat>
-                                {0}
-                            </Binding.StringFormat>
-                        </Binding>
+                        <Binding Path="StatusName"/>
                     </DataGridTextColumn.Binding>
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="TextBlock">

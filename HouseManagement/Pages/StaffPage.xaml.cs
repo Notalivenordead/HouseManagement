@@ -17,10 +17,8 @@ namespace HouseManagement.Pages
         {
             public int UserId { get; set; }
             public string FullName { get; set; }
-            public string Login { get; set; }
             public string Phone { get; set; }
             public string RoleName { get; set; }
-            public int ActiveRequestsCount { get; set; }
         }
 
         public StaffPage(MainWindow mainWindow)
@@ -44,7 +42,6 @@ namespace HouseManagement.Pages
             if (!isAdminOrManager)
             {
                 StaffDataGrid.Columns.RemoveAt(StaffDataGrid.Columns.Count - 1);
-                StaffDataGrid.MouseDoubleClick -= StaffDataGrid_MouseDoubleClick;
             }
         }
 
@@ -58,16 +55,13 @@ namespace HouseManagement.Pages
                     // Администраторы (роль 1) не отображаются в этом списке
                     _allStaff = context.Users
                         .Include("Roles")
-                        .Include("Requests") // Для подсчета заявок, где пользователь ответственный
                         .Where(u => u.RoleId == 2 || u.RoleId == 3) // Руководители и сотрудники
                         .Select(u => new StaffViewModel
                         {
                             UserId = u.UserId,
                             FullName = u.FullName ?? "Не указано",
-                            Login = u.Login ?? "Не указан",
                             Phone = u.Phone ?? "Не указан",
-                            RoleName = u.Roles.RoleName ?? "Не указана",
-                            ActiveRequestsCount = u.Requests1.Count(r => r.StatusId != 3) // Заявки не в статусе "Закрыта"
+                            RoleName = u.Roles.RoleName ?? "Не указана"
                         })
                         .OrderBy(s => s.RoleName == "Руководитель" ? 0 : 1) // Сначала руководители
                         .ThenBy(s => s.FullName)
@@ -94,7 +88,6 @@ namespace HouseManagement.Pages
                 string searchText = SearchTextBox.Text.ToLower();
                 _filteredStaff = _filteredStaff
                     .Where(s => (s.FullName?.ToLower() ?? "").Contains(searchText) ||
-                               (s.Login?.ToLower() ?? "").Contains(searchText) ||
                                (s.Phone?.ToLower() ?? "").Contains(searchText) ||
                                (s.RoleName?.ToLower() ?? "").Contains(searchText))
                     .ToList();
@@ -266,28 +259,9 @@ namespace HouseManagement.Pages
             }
         }
 
-        private void StaffDataGrid_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            // Проверяем права доступа
-            if (!CanEditStaff())
-            {
-                return;
-            }
-
-            if (StaffDataGrid.SelectedItem is StaffViewModel selectedStaff)
-            {
-                OpenStaffForEditing(selectedStaff.UserId);
-            }
-        }
-
         private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             ApplyFilters();
-        }
-
-        private void RefreshButton_Click(object sender, RoutedEventArgs e)
-        {
-            LoadStaff();
         }
 
         // Метод для проверки прав на редактирование сотрудников

@@ -68,9 +68,10 @@ namespace HouseManagement.Pages
                             // Users1 - ответственный сотрудник (кто выполняет заявку)
                             AssignedToUser = r.Users?.FullName ?? "Не назначен",
 
-                            CanClose = _mainWindow.CurrentUser != null &&
-                                     (_mainWindow.CurrentUser.RoleId == 1 || _mainWindow.CurrentUser.RoleId == 2) && // Админ или руководитель
-                                     (r.StatusId == 1 || r.StatusId == 2) // Только открытые или в работе
+                            // Может закрыть заявку если:
+                            // 1. Админ или руководитель И заявка открыта или в работе
+                            // 2. Сотрудник является исполнителем этой заявки И заявка в работе
+                            CanClose = CanUserCloseRequest(r)
                         })
                         .ToList();
 
@@ -86,6 +87,33 @@ namespace HouseManagement.Pages
             }
         }
 
+        private bool CanUserCloseRequest(Requests request)
+        {
+            if (_mainWindow.CurrentUser == null)
+                return false;
+
+            int currentUserId = _mainWindow.CurrentUser.UserId;
+            int currentUserRoleId = _mainWindow.CurrentUser.RoleId ?? 0;
+
+            // Проверяем, может ли пользователь закрыть заявку
+            if (request.StatusId == 3) // Заявка уже закрыта
+                return false;
+
+            // 1. Админ или руководитель может закрыть любую открытую или находящуюся в работе заявку
+            if ((currentUserRoleId == 1 || currentUserRoleId == 2) && (request.StatusId == 1 || request.StatusId == 2))
+            {
+                return true;
+            }
+
+            // 2. Сотрудник может закрыть только свою заявку, которая в работе
+            if (currentUserRoleId == 3 && request.StatusId == 2 && request.AssignedUserId == currentUserId)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
         // Метод для отладки - показывает данные о заявках в консоли
         private void DebugRequests(List<RequestViewModel> requests)
         {
@@ -99,6 +127,7 @@ namespace HouseManagement.Pages
                 Console.WriteLine($"  Статус: {req.StatusName}");
                 Console.WriteLine($"  Адрес: {req.Address}");
                 Console.WriteLine($"  Дата: {req.CreatedDate}");
+                Console.WriteLine($"  CanClose: {req.CanClose}");
                 Console.WriteLine("---");
             }
         }
@@ -245,11 +274,6 @@ namespace HouseManagement.Pages
         private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             ApplyFilters();
-        }
-
-        private void RefreshButton_Click(object sender, RoutedEventArgs e)
-        {
-            LoadRequests();
         }
     }
 

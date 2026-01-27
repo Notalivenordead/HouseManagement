@@ -1,4 +1,4 @@
-﻿// Создание кода T4 для модели "C:\Users\227192\source\repos\HouseManagement\HouseManagement\Model.edmx" включено. 
+﻿// Создание кода T4 для модели "C:\Users\227192\source\repos\Babadzakkkich\HouseManagement\HouseManagement\Model.edmx" включено. 
 // Чтобы включить формирование кода прежних версий, измените значение свойства "Стратегия создания кода" конструктора
 // на "Legacy ObjectContext". Это свойство доступно в окне "Свойства", если модель
 // открыта в конструкторе.

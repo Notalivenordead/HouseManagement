@@ -37,14 +37,6 @@
                         Style="{StaticResource PrimaryTextBoxStyle}"
                         Width="300"
                         TextChanged="SearchTextBox_TextChanged"/>
-
-                <!-- Кнопка обновления -->
-                <Button x:Name="RefreshButton"
-                        Content="Обновить"
-                        Style="{StaticResource PrimaryButtonStyle}"
-                        Margin="10,0,0,0"
-                        Padding="10,5"
-                        Click="RefreshButton_Click"/>
             </StackPanel>
         </Border>
 
