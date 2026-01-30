@@ -19,7 +19,7 @@ namespace HouseManagement.Pages
             public int BuildingId { get; set; }
             public string Address { get; set; }
             public int ApartmentCount { get; set; }
-            public Brush AddressColor { get; set; } = Brushes.Black; // Цвет текста адреса
+            public Brush AddressColor { get; set; } = Brushes.Black; 
         }
 
         public BuildingsPage(MainWindow mainWindow)
@@ -32,37 +32,28 @@ namespace HouseManagement.Pages
 
         private void InitializePage()
         {
-            // Проверяем роль пользователя и скрываем элементы управления
             bool isAdminOrManager = _mainWindow.CurrentUser != null &&
-                                   (_mainWindow.CurrentUser.RoleId == 1 || _mainWindow.CurrentUser.RoleId == 2); // Админ или Руководитель
+                                   (_mainWindow.CurrentUser.RoleId == 1 || _mainWindow.CurrentUser.RoleId == 2); 
 
             bool isEmployeeOrResident = _mainWindow.CurrentUser != null &&
-                                       (_mainWindow.CurrentUser.RoleId == 3 || _mainWindow.CurrentUser.RoleId == 4); // Сотрудник или Житель
+                                       (_mainWindow.CurrentUser.RoleId == 3 || _mainWindow.CurrentUser.RoleId == 4); 
 
-            // Скрываем кнопку добавления для всех, кроме администраторов и руководителей
             AddBuildingButton.Visibility = isAdminOrManager ? Visibility.Visible : Visibility.Collapsed;
 
-            // Настраиваем DataGrid в зависимости от роли
             if (isEmployeeOrResident)
             {
-                // Для сотрудников и жителей удаляем колонку с действиями
                 BuildingsDataGrid.Columns.RemoveAt(BuildingsDataGrid.Columns.Count - 1);
 
-                // Отключаем двойной клик для редактирования
                 BuildingsDataGrid.MouseDoubleClick -= BuildingsDataGrid_MouseDoubleClick;
 
-                // Изменяем цвет адресов на серый для визуального указания "только чтение"
                 BuildingsDataGrid.LoadingRow += BuildingsDataGrid_LoadingRow;
             }
         }
 
         private void BuildingsDataGrid_LoadingRow(object sender, DataGridRowEventArgs e)
         {
-            // Для сотрудников и жителей устанавливаем серый цвет текста адреса
             if (e.Row.Item is BuildingViewModel building)
-            {
                 building.AddressColor = Brushes.Gray;
-            }
         }
 
         private void LoadBuildings()
@@ -71,7 +62,6 @@ namespace HouseManagement.Pages
             {
                 using (var context = new Entities())
                 {
-                    // Загружаем здания с количеством квартир
                     _allBuildings = context.Buildings
                         .Include("Apartments")
                         .Select(b => new BuildingViewModel
@@ -98,7 +88,6 @@ namespace HouseManagement.Pages
 
             _filteredBuildings = _allBuildings.ToList();
 
-            // Фильтр по поиску
             if (!string.IsNullOrWhiteSpace(SearchTextBox.Text))
             {
                 string searchText = SearchTextBox.Text.ToLower();
@@ -107,35 +96,29 @@ namespace HouseManagement.Pages
                     .ToList();
             }
 
-            // Обновляем отображение
             BuildingsDataGrid.ItemsSource = _filteredBuildings;
         }
 
         private void AddBuildingButton_Click(object sender, RoutedEventArgs e)
         {
-            // Проверяем права доступа
             if (!CanEditBuildings())
             {
                 _mainWindow.ShowError("У вас нет прав для добавления адресов.");
                 return;
             }
 
-            // Открываем окно добавления/редактирования адреса
             var addEditWindow = new AddEditBuildingWindow(_mainWindow, null);
             addEditWindow.Owner = Window.GetWindow(this);
             addEditWindow.Closed += (s, args) =>
             {
                 if (addEditWindow.DialogResult == true)
-                {
                     LoadBuildings();
-                }
             };
             addEditWindow.ShowDialog();
         }
 
         private void EditButton_Click(object sender, RoutedEventArgs e)
         {
-            // Проверяем права доступа
             if (!CanEditBuildings())
             {
                 _mainWindow.ShowError("У вас нет прав для редактирования адресов.");
@@ -151,7 +134,6 @@ namespace HouseManagement.Pages
 
         private void OpenBuildingForEditing(int buildingId)
         {
-            // Проверяем права доступа
             if (!CanEditBuildings())
             {
                 _mainWindow.ShowError("У вас нет прав для редактирования адресов.");
@@ -170,9 +152,7 @@ namespace HouseManagement.Pages
                         addEditWindow.Closed += (s, args) =>
                         {
                             if (addEditWindow.DialogResult == true)
-                            {
                                 LoadBuildings();
-                            }
                         };
                         addEditWindow.ShowDialog();
                     }
@@ -186,7 +166,6 @@ namespace HouseManagement.Pages
 
         private void DeleteButton_Click(object sender, RoutedEventArgs e)
         {
-            // Проверяем права доступа
             if (!CanEditBuildings())
             {
                 _mainWindow.ShowError("У вас нет прав для удаления адресов.");
@@ -202,7 +181,6 @@ namespace HouseManagement.Pages
 
         private void DeleteBuilding(int buildingId)
         {
-            // Проверяем права доступа
             if (!CanEditBuildings())
             {
                 _mainWindow.ShowError("У вас нет прав для удаления адресов.");
@@ -223,7 +201,6 @@ namespace HouseManagement.Pages
                         return;
                     }
 
-                    // Проверяем, есть ли связанные квартиры
                     if (building.Apartments != null && building.Apartments.Any())
                     {
                         var result = MessageBox.Show(
@@ -249,7 +226,6 @@ namespace HouseManagement.Pages
                             return;
                     }
 
-                    // Удаляем адрес (каскадное удаление настроено в БД)
                     context.Buildings.Remove(building);
                     context.SaveChanges();
 
@@ -295,28 +271,19 @@ namespace HouseManagement.Pages
 
         private void BuildingsDataGrid_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
-            // Проверяем права доступа
             if (!CanEditBuildings())
-            {
                 return;
-            }
 
             if (BuildingsDataGrid.SelectedItem is BuildingViewModel selectedBuilding)
-            {
                 OpenBuildingForEditing(selectedBuilding.BuildingId);
-            }
         }
 
-        private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            ApplyFilters();
-        }
+        private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilters();
 
-        // Метод для проверки прав на редактирование адресов
         private bool CanEditBuildings()
         {
             return _mainWindow.CurrentUser != null &&
-                  (_mainWindow.CurrentUser.RoleId == 1 || _mainWindow.CurrentUser.RoleId == 2); // Только Администратор или Руководитель
+                  (_mainWindow.CurrentUser.RoleId == 1 || _mainWindow.CurrentUser.RoleId == 2);
         }
     }
 }

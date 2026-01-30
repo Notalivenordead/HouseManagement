@@ -94,7 +94,6 @@
                                 IsReadOnly="True"/>
                     </Grid>
 
-                    <!-- Описание проблемы -->
                     <Grid Grid.Row="3" Margin="0,10,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>

@@ -10,13 +10,11 @@
     <Grid Background="{StaticResource PrimaryBackgroundBrush}"
           Margin="10">
         <StackPanel>
-            <!-- Заголовок окна -->
             <TextBlock x:Name="WindowTitleTextBlock"
                       Text="Редактирование адреса"
                       Style="{StaticResource HeaderTextStyle}"
                       Margin="0,0,0,20"/>
 
-            <!-- Основная форма -->
             <Border Style="{StaticResource EventCardStyle}"
                    Padding="20">
                 <Grid>
@@ -34,7 +32,7 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <Label Content="Адрес:*"
+                        <Label Content="Адрес"
                                Style="{StaticResource PrimaryLabelStyle}"/>
 
                         <TextBox x:Name="AddressTextBox"

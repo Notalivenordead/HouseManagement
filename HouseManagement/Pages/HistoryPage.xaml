@@ -9,21 +9,18 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Панель управления -->
         <Border Grid.Row="0" 
                 Background="{StaticResource SecondaryBackgroundBrush}"
                 Padding="10"
                 BorderBrush="LightGray"
                 BorderThickness="0,0,0,1">
             <StackPanel>
-                <!-- Заголовок -->
                 <TextBlock x:Name="PageTitleTextBlock"
                           Text="История заявок" 
                           Style="{StaticResource HeaderTextStyle}"
                           VerticalAlignment="Center"
                           Margin="0,0,0,10"/>
 
-                <!-- Панель фильтров -->
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -33,7 +30,6 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- Фильтр по статусу -->
                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                         <Label Content="Статус:" 
                                Style="{StaticResource PrimaryLabelStyle}"/>
@@ -54,7 +50,6 @@
                         </ComboBox>
                     </StackPanel>
 
-                    <!-- Фильтр по адресу -->
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
                                Margin="20,0,0,0">
                         <Label Content="Адрес:" 
@@ -73,7 +68,6 @@
                         </ComboBox>
                     </StackPanel>
 
-                    <!-- Фильтр по исполнителю (только для сотрудников) -->
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
                                x:Name="ExecutorFilterPanel" 
                                Margin="20,0,0,0"
@@ -94,7 +88,6 @@
                         </ComboBox>
                     </StackPanel>
 
-                    <!-- Фильтр по заявителю (только для сотрудников) -->
                     <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center"
                                x:Name="RequesterFilterPanel" 
                                Margin="20,0,0,0"
@@ -118,7 +111,6 @@
             </StackPanel>
         </Border>
 
-        <!-- Список заявок -->
         <DataGrid x:Name="HistoryDataGrid"
                  Grid.Row="1"
                  Style="{StaticResource DataGridStyle}"

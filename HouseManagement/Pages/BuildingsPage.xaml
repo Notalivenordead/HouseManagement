@@ -9,27 +9,23 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Панель управления -->
         <Border Grid.Row="0" 
                 Background="{StaticResource SecondaryBackgroundBrush}"
                 Padding="10"
                 BorderBrush="LightGray"
                 BorderThickness="0,0,0,1">
             <StackPanel Orientation="Horizontal">
-                <!-- Заголовок -->
                 <TextBlock Text="Адреса домов" 
                           Style="{StaticResource HeaderTextStyle}"
                           VerticalAlignment="Center"
                           Margin="0,0,20,0"/>
 
-                <!-- Кнопка добавления нового адреса -->
                 <Button x:Name="AddBuildingButton"
                         Content="+ Добавить адрес"
                         Style="{StaticResource PrimaryButtonStyle}"
                         Padding="10,5"
                         Click="AddBuildingButton_Click"/>
 
-                <!-- Поиск -->
                 <Label Content="Поиск:" 
                        Style="{StaticResource PrimaryLabelStyle}"
                        Margin="20,0,5,0"/>
@@ -40,7 +36,6 @@
             </StackPanel>
         </Border>
 
-        <!-- Список адресов -->
         <DataGrid x:Name="BuildingsDataGrid"
                  Grid.Row="1"
                  Style="{StaticResource DataGridStyle}"

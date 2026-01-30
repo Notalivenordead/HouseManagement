@@ -9,7 +9,6 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Заголовок -->
         <Border Grid.Row="0" 
                 Background="{StaticResource SecondaryBackgroundBrush}"
                 Padding="10"
@@ -20,7 +19,6 @@
                           Style="{StaticResource HeaderTextStyle}"
                           VerticalAlignment="Center"/>
 
-                <!-- Информация о квартире -->
                 <TextBlock x:Name="ApartmentInfoTextBlock"
                           Style="{StaticResource NormalTextStyle}"
                           Margin="0,10,0,0"
@@ -28,12 +26,10 @@
             </StackPanel>
         </Border>
 
-        <!-- Основная информация о долгах -->
         <ScrollViewer Grid.Row="1" 
                      VerticalScrollBarVisibility="Auto"
                      Margin="10">
             <StackPanel>
-                <!-- Карточка водоснабжения -->
                 <Border Style="{StaticResource EventCardStyle}"
                        Margin="0,0,0,15">
                     <Grid>
@@ -42,22 +38,17 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <!-- Заголовок карточки -->
                         <Border Grid.Row="0"
                                Background="{StaticResource AccentBrush}"
                                Padding="10"
                                CornerRadius="3,3,0,0">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="💧"
-                                          FontSize="20"
-                                          Margin="0,0,10,0"/>
                                 <TextBlock Text="Водоснабжение"
                                           Style="{StaticResource HeaderTextStyle}"
                                           Foreground="White"/>
                             </StackPanel>
                         </Border>
 
-                        <!-- Сумма долга -->
                         <StackPanel Grid.Row="1"
                                    Orientation="Horizontal"
                                    HorizontalAlignment="Center"
@@ -70,7 +61,6 @@
                     </Grid>
                 </Border>
 
-                <!-- Карточка электроснабжения -->
                 <Border Style="{StaticResource EventCardStyle}">
                     <Grid>
                         <Grid.RowDefinitions>
@@ -78,15 +68,11 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <!-- Заголовок карточки -->
                         <Border Grid.Row="0"
                                Background="{StaticResource AccentBrush}"
                                Padding="10"
                                CornerRadius="3,3,0,0">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="⚡"
-                                          FontSize="20"
-                                          Margin="0,0,10,0"/>
                                 <TextBlock Text="Электроснабжение"
                                           Style="{StaticResource HeaderTextStyle}"
                                           Foreground="White"/>
@@ -106,7 +92,6 @@
                     </Grid>
                 </Border>
 
-                <!-- Карточка общей суммы -->
                 <Border Style="{StaticResource EventCardStyle}"
                        Margin="0,15,0,0"
                        BorderBrush="Red"
@@ -117,22 +102,17 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <!-- Заголовок карточки -->
                         <Border Grid.Row="0"
                                Background="Red"
                                Padding="10"
                                CornerRadius="3,3,0,0">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="💰"
-                                          FontSize="20"
-                                          Margin="0,0,10,0"/>
-                                <TextBlock Text="Общая сумма долга"
+                                <TextBlock Text="Общий долг"
                                           Style="{StaticResource HeaderTextStyle}"
                                           Foreground="White"/>
                             </StackPanel>
                         </Border>
 
-                        <!-- Общая сумма -->
                         <StackPanel Grid.Row="1"
                                    Orientation="Horizontal"
                                    HorizontalAlignment="Center"

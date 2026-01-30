@@ -10,13 +10,11 @@
     <Grid Background="{StaticResource PrimaryBackgroundBrush}"
           Margin="10">
         <StackPanel>
-            <!-- Заголовок окна -->
             <TextBlock x:Name="WindowTitleTextBlock"
                       Text="Редактирование сотрудника"
                       Style="{StaticResource HeaderTextStyle}"
                       Margin="0,0,0,20"/>
 
-            <!-- Основная форма -->
             <Border Style="{StaticResource EventCardStyle}"
                    Padding="20">
                 <Grid>
@@ -32,7 +30,6 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- ФИО -->
                     <Grid Grid.Row="0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
@@ -64,7 +61,6 @@
                                 MaxLength="50"/>
                     </Grid>
 
-                    <!-- Пароль (только при создании) -->
                     <Grid Grid.Row="2" Margin="0,15,0,0" x:Name="PasswordGrid">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>

@@ -26,7 +26,6 @@ namespace HouseManagement.Windows
         {
             WindowTitleTextBlock.Text = _isEditMode ? "Редактирование сотрудника" : "Добавление нового сотрудника";
 
-            // Настраиваем поля пароля в зависимости от режима
             if (_isEditMode)
             {
                 PasswordLabel.Content = "Новый пароль (оставьте пустым, чтобы не менять):";
@@ -40,9 +39,8 @@ namespace HouseManagement.Windows
             {
                 using (var context = new Entities())
                 {
-                    // Загружаем роли для выпадающего списка (только руководитель и сотрудник)
                     var roles = context.Roles
-                        .Where(r => r.RoleId == 2 || r.RoleId == 3) // Руководитель (2) и Сотрудник (3)
+                        .Where(r => r.RoleId == 2 || r.RoleId == 3) 
                         .OrderBy(r => r.RoleName)
                         .ToList();
 
@@ -60,7 +58,6 @@ namespace HouseManagement.Windows
                             LoginTextBox.Text = staff.Login ?? "";
                             PhoneTextBox.Text = staff.Phone ?? "";
 
-                            // Выбираем роль в ComboBox
                             if (staff.Roles != null)
                             {
                                 RoleComboBox.SelectedItem = roles.FirstOrDefault(r => r.RoleId == staff.RoleId);
@@ -69,7 +66,6 @@ namespace HouseManagement.Windows
                     }
                     else
                     {
-                        // По умолчанию выбираем роль "Сотрудник"
                         RoleComboBox.SelectedItem = roles.FirstOrDefault(r => r.RoleId == 3);
                     }
                 }
@@ -119,7 +115,6 @@ namespace HouseManagement.Windows
                 return false;
             }
 
-            // Проверка логина на уникальность
             using (var context = new Entities())
             {
                 string login = LoginTextBox.Text.Trim();
@@ -128,7 +123,6 @@ namespace HouseManagement.Windows
 
                 if (_isEditMode)
                 {
-                    // В режиме редактирования: проверяем, существует ли другой пользователь с таким логином
                     if (existingUser != null && existingUser.UserId != _staff.UserId)
                     {
                         ShowError("Пользователь с таким логином уже существует.");
@@ -138,7 +132,6 @@ namespace HouseManagement.Windows
                 }
                 else
                 {
-                    // В режиме добавления: просто проверяем, существует ли пользователь с таким логином
                     if (existingUser != null)
                     {
                         ShowError("Пользователь с таким логином уже существует.");
@@ -148,7 +141,6 @@ namespace HouseManagement.Windows
                 }
             }
 
-            // Проверка пароля
             if (!_isEditMode)
             {
                 if (PasswordBox.Password.Length < 6)
@@ -198,7 +190,6 @@ namespace HouseManagement.Windows
 
                     if (_isEditMode)
                     {
-                        // Редактирование существующего сотрудника
                         staff = context.Users.Find(_staff.UserId);
                         if (staff == null)
                         {
@@ -208,7 +199,6 @@ namespace HouseManagement.Windows
                     }
                     else
                     {
-                        // Создание нового сотрудника
                         staff = new Users
                         {
                             RoleId = selectedRole.RoleId
@@ -216,23 +206,15 @@ namespace HouseManagement.Windows
                         context.Users.Add(staff);
                     }
 
-                    // Обновляем данные
                     staff.FullName = FullNameTextBox.Text.Trim();
                     staff.Login = LoginTextBox.Text.Trim();
                     staff.Phone = PhoneTextBox.Text.Trim();
                     staff.RoleId = selectedRole.RoleId;
 
-                    // Обновляем пароль, если он указан
                     if (!string.IsNullOrWhiteSpace(PasswordBox.Password))
-                    {
-                        // В реальном приложении здесь должно быть хеширование пароля
                         staff.Password = PasswordBox.Password;
-                    }
                     else if (!_isEditMode)
-                    {
-                        // При создании обязательно должен быть пароль
-                        staff.Password = "default123"; // Временный пароль, пользователь должен будет сменить
-                    }
+                        staff.Password = "default123"; 
 
                     context.SaveChanges();
 

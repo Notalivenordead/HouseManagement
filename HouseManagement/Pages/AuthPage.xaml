@@ -21,20 +21,17 @@
                 BorderThickness="1">
 
             <StackPanel>
-                <!-- Заголовок -->
                 <TextBlock Text="Вход в систему" 
                           Style="{StaticResource HeaderTextStyle}"
                           HorizontalAlignment="Center"
                           Margin="0,0,0,30"/>
 
-                <!-- Логотип -->
                 <Image Source="../Resources/logo.png" 
                        Width="80" 
                        Height="80" 
                        HorizontalAlignment="Center"
                        Margin="0,0,0,20"/>
 
-                <!-- Поле логина -->
                 <Label Content="Логин:" 
                        Style="{StaticResource PrimaryLabelStyle}"/>
                 <TextBox x:Name="LoginTextBox" 
@@ -42,7 +39,6 @@
                         Height="40"
                         KeyDown="LoginTextBox_KeyDown"/>
 
-                <!-- Поле пароля -->
                 <Label Content="Пароль:" 
                        Style="{StaticResource PrimaryLabelStyle}"
                        Margin="0,15,0,0"/>
@@ -57,7 +53,6 @@
                             PasswordChanged="PasswordBox_PasswordChanged"
                             KeyDown="PasswordBox_KeyDown"/>
 
-                <!-- Кнопка входа -->
                 <Button x:Name="LoginButton" 
                         Content="Войти" 
                         Style="{StaticResource PrimaryButtonStyle}"
@@ -65,7 +60,6 @@
                         Margin="0,30,0,15"
                         Click="LoginButton_Click"/>
 
-                <!-- Информационный текст -->
                 <TextBlock Text="Для входа в систему управления жилищным фондом введите ваш логин и пароль."
                           Style="{StaticResource SmallTextStyle}"
                           TextWrapping="Wrap"

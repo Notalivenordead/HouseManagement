@@ -31,18 +31,13 @@ namespace HouseManagement.Pages
 
         private void InitializePage()
         {
-            // Проверяем роль пользователя
             bool isAdminOrManager = _mainWindow.CurrentUser != null &&
                                    (_mainWindow.CurrentUser.RoleId == 1 || _mainWindow.CurrentUser.RoleId == 2);
 
-            // Скрываем кнопку добавления для всех, кроме администраторов и руководителей
             AddStaffButton.Visibility = isAdminOrManager ? Visibility.Visible : Visibility.Collapsed;
 
-            // Если пользователь не имеет прав, скрываем колонку действий
             if (!isAdminOrManager)
-            {
                 StaffDataGrid.Columns.RemoveAt(StaffDataGrid.Columns.Count - 1);
-            }
         }
 
         private void LoadStaff()
@@ -51,11 +46,9 @@ namespace HouseManagement.Pages
             {
                 using (var context = new Entities())
                 {
-                    // Загружаем только сотрудников (роль 3) и руководителей (роль 2)
-                    // Администраторы (роль 1) не отображаются в этом списке
                     _allStaff = context.Users
                         .Include("Roles")
-                        .Where(u => u.RoleId == 2 || u.RoleId == 3) // Руководители и сотрудники
+                        .Where(u => u.RoleId == 2 || u.RoleId == 3) 
                         .Select(u => new StaffViewModel
                         {
                             UserId = u.UserId,
@@ -63,7 +56,7 @@ namespace HouseManagement.Pages
                             Phone = u.Phone ?? "Не указан",
                             RoleName = u.Roles.RoleName ?? "Не указана"
                         })
-                        .OrderBy(s => s.RoleName == "Руководитель" ? 0 : 1) // Сначала руководители
+                        .OrderBy(s => s.RoleName == "Руководитель" ? 0 : 1)
                         .ThenBy(s => s.FullName)
                         .ToList();
 
@@ -82,7 +75,6 @@ namespace HouseManagement.Pages
 
             _filteredStaff = _allStaff.ToList();
 
-            // Фильтр по поиску
             if (!string.IsNullOrWhiteSpace(SearchTextBox.Text))
             {
                 string searchText = SearchTextBox.Text.ToLower();
@@ -93,35 +85,29 @@ namespace HouseManagement.Pages
                     .ToList();
             }
 
-            // Обновляем отображение
             StaffDataGrid.ItemsSource = _filteredStaff;
         }
 
         private void AddStaffButton_Click(object sender, RoutedEventArgs e)
         {
-            // Проверяем права доступа
             if (!CanEditStaff())
             {
                 _mainWindow.ShowError("У вас нет прав для добавления сотрудников.");
                 return;
             }
 
-            // Открываем окно добавления/редактирования сотрудника
             var addEditWindow = new AddEditStaffWindow(_mainWindow, null);
             addEditWindow.Owner = Window.GetWindow(this);
             addEditWindow.Closed += (s, args) =>
             {
                 if (addEditWindow.DialogResult == true)
-                {
                     LoadStaff();
-                }
             };
             addEditWindow.ShowDialog();
         }
 
         private void EditButton_Click(object sender, RoutedEventArgs e)
         {
-            // Проверяем права доступа
             if (!CanEditStaff())
             {
                 _mainWindow.ShowError("У вас нет прав для редактирования сотрудников.");
@@ -137,7 +123,6 @@ namespace HouseManagement.Pages
 
         private void OpenStaffForEditing(int userId)
         {
-            // Проверяем права доступа
             if (!CanEditStaff())
             {
                 _mainWindow.ShowError("У вас нет прав для редактирования сотрудников.");
@@ -159,9 +144,7 @@ namespace HouseManagement.Pages
                         addEditWindow.Closed += (s, args) =>
                         {
                             if (addEditWindow.DialogResult == true)
-                            {
                                 LoadStaff();
-                            }
                         };
                         addEditWindow.ShowDialog();
                     }
@@ -175,7 +158,6 @@ namespace HouseManagement.Pages
 
         private void DeleteButton_Click(object sender, RoutedEventArgs e)
         {
-            // Проверяем права доступа
             if (!CanEditStaff())
             {
                 _mainWindow.ShowError("У вас нет прав для удаления сотрудников.");
@@ -191,7 +173,6 @@ namespace HouseManagement.Pages
 
         private void DeleteStaff(int userId)
         {
-            // Проверяем права доступа
             if (!CanEditStaff())
             {
                 _mainWindow.ShowError("У вас нет прав для удаления сотрудников.");
@@ -203,8 +184,8 @@ namespace HouseManagement.Pages
                 using (var context = new Entities())
                 {
                     var staff = context.Users
-                        .Include("Requests") // Заявки, где сотрудник создатель
-                        .Include("Requests1") // Заявки, где сотрудник ответственный
+                        .Include("Requests") 
+                        .Include("Requests1")
                         .FirstOrDefault(u => u.UserId == userId && (u.RoleId == 2 || u.RoleId == 3));
 
                     if (staff == null)
@@ -213,7 +194,6 @@ namespace HouseManagement.Pages
                         return;
                     }
 
-                    // Проверяем, есть ли активные заявки у сотрудника
                     int activeRequests = staff.Requests1.Count(r => r.StatusId != 3);
                     int createdRequests = staff.Requests.Count;
 
@@ -238,14 +218,12 @@ namespace HouseManagement.Pages
                     if (result != MessageBoxResult.Yes)
                         return;
 
-                    // Обнуляем ссылки на сотрудника в заявках, где он ответственный
                     var assignedRequests = context.Requests.Where(r => r.AssignedUserId == userId);
                     foreach (var request in assignedRequests)
                     {
                         request.AssignedUserId = null;
                     }
 
-                    // Удаляем сотрудника
                     context.Users.Remove(staff);
                     context.SaveChanges();
 
@@ -259,16 +237,12 @@ namespace HouseManagement.Pages
             }
         }
 
-        private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            ApplyFilters();
-        }
+        private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilters();
 
-        // Метод для проверки прав на редактирование сотрудников
         private bool CanEditStaff()
         {
             return _mainWindow.CurrentUser != null &&
-                  (_mainWindow.CurrentUser.RoleId == 1 || _mainWindow.CurrentUser.RoleId == 2); // Только Администратор или Руководитель
+                  (_mainWindow.CurrentUser.RoleId == 1 || _mainWindow.CurrentUser.RoleId == 2);
         }
     }
 }

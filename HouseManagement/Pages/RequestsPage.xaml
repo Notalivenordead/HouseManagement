@@ -9,27 +9,23 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Панель управления -->
         <Border Grid.Row="0" 
                 Background="{StaticResource SecondaryBackgroundBrush}"
                 Padding="10"
                 BorderBrush="LightGray"
                 BorderThickness="0,0,0,1">
             <StackPanel Orientation="Horizontal">
-                <!-- Заголовок -->
                 <TextBlock Text="Заявки на ремонт" 
                           Style="{StaticResource HeaderTextStyle}"
                           VerticalAlignment="Center"
                           Margin="0,0,20,0"/>
 
-                <!-- Кнопка создания новой заявки -->
                 <Button x:Name="CreateRequestButton"
                         Content="+ Создать заявку"
                         Style="{StaticResource PrimaryButtonStyle}"
                         Padding="10,5"
                         Click="CreateRequestButton_Click"/>
 
-                <!-- Фильтр по статусу -->
                 <Label Content="Фильтр по статусу:" 
                        Style="{StaticResource PrimaryLabelStyle}"
                        Margin="20,0,5,0"/>
@@ -43,7 +39,6 @@
                     <ComboBoxItem Content="Закрыта" Tag="3"/>
                 </ComboBox>
 
-                <!-- Поиск -->
                 <Label Content="Поиск:" 
                        Style="{StaticResource PrimaryLabelStyle}"
                        Margin="20,0,5,0"/>
@@ -54,7 +49,6 @@
             </StackPanel>
         </Border>
 
-        <!-- Список заявок -->
         <ScrollViewer Grid.Row="1" 
                      VerticalScrollBarVisibility="Auto"
                      Margin="10">
@@ -73,12 +67,10 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
 
-                                <!-- Индикатор статуса -->
                                 <Border Grid.Column="0" 
                                        Width="10" 
                                        Background="{Binding StatusColor}"/>
 
-                                <!-- Информация о заявке -->
                                 <StackPanel Grid.Column="1" 
                                            Margin="15,10">
                                     <TextBlock Text="{Binding ProblemDescription}"
@@ -130,7 +122,6 @@
                                     </StackPanel>
                                 </StackPanel>
 
-                                <!-- Кнопка закрытия заявки (для админа/руководителя и исполнителя) -->
                                 <Button Grid.Column="2"
                                        x:Name="CloseRequestButton"
                                        Content="Закрыть"

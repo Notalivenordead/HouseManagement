@@ -56,7 +56,6 @@ namespace HouseManagement.Pages
 
         private void InitializePage()
         {
-            // Настраиваем заголовок в зависимости от роли
             if (_mainWindow.IsResident())
             {
                 PageTitleTextBlock.Text = "Мои заявки";
@@ -65,7 +64,6 @@ namespace HouseManagement.Pages
             {
                 PageTitleTextBlock.Text = "История заявок";
 
-                // Для сотрудников показываем дополнительные фильтры
                 ExecutorFilterPanel.Visibility = Visibility.Visible;
                 RequesterFilterPanel.Visibility = Visibility.Visible;
             }
@@ -77,38 +75,27 @@ namespace HouseManagement.Pages
             {
                 using (var context = new Entities())
                 {
-                    // Загружаем заявки с связанными данными
-                    // Users - исполнитель (AssignedUserId)
-                    // Users1 - заявитель (CreatedByUserId)
                     IQueryable<Requests> query = context.Requests
                         .Include("Apartments.Buildings")
-                        .Include("Users")   // Исполнитель (AssignedUserId)
-                        .Include("Users1")  // Заявитель (CreatedByUserId)
+                        .Include("Users")   
+                        .Include("Users1")  
                         .Include("RequestStatuses");
 
-                    // Фильтр по роли пользователя
                     if (_mainWindow.IsResident() && _mainWindow.CurrentUser != null)
                     {
-                        // Житель видит только свои заявки
                         int currentUserId = _mainWindow.CurrentUser.UserId;
                         query = query.Where(r => r.CreatedByUserId == currentUserId);
 
-                        // Для жителя загружаем только адреса его квартир
                         LoadAddressesForResident(context);
                     }
                     else if (_mainWindow.IsEmployee())
                     {
-                        // Для сотрудников загружаем списки исполнителей и заявителей для фильтров
                         LoadFilterData(context);
-
-                        // Загружаем все адреса
                         LoadAllAddresses(context);
                     }
 
-                    // Получаем все заявки
                     var requestsList = query.ToList();
 
-                    // Преобразуем в ViewModel
                     _allRequests = requestsList
                         .OrderByDescending(r => r.CreatedDate)
                         .Select(r => new RequestHistoryViewModel
@@ -124,10 +111,8 @@ namespace HouseManagement.Pages
                             BuildingAddress = r.Apartments?.Buildings?.Address ?? "Адрес не указан",
                             BuildingId = r.Apartments?.Buildings?.BuildingId,
                             ApartmentNumber = r.Apartments?.ApartmentNumber,
-                            // Users1 - заявитель (CreatedByUserId)
                             CreatedByUser = r.Users1?.FullName ?? "Не указан",
                             CreatedDate = r.CreatedDate ?? DateTime.Now,
-                            // Users - исполнитель (AssignedUserId)
                             AssignedToUser = r.Users?.FullName ?? "Не назначен",
                             ClosedDate = GetClosedDate(r)
                         })
@@ -144,22 +129,17 @@ namespace HouseManagement.Pages
 
         private DateTime? GetClosedDate(Requests request)
         {
-            // Здесь можно реализовать логику определения даты закрытия
-            // Например, если статус "Закрыт" (3), то использовать дату обновления статуса
-            // В данном примере просто возвращаем null или дату создания + 2 часа для примера
             return request.StatusId == 3 ?
                 (request.CreatedDate?.AddHours(2) ?? request.CreatedDate) : null;
         }
 
         private void LoadFilterData(Entities context)
         {
-            // Загружаем список исполнителей (только сотрудники - роль 3)
             _allExecutors = context.Users
-                .Where(u => u.RoleId == 3) // Только сотрудники с RoleId = 3
+                .Where(u => u.RoleId == 3) 
                 .OrderBy(u => u.FullName)
                 .ToList();
 
-            // Добавляем пустой элемент
             var emptyExecutor = new Users { UserId = 0, FullName = "Все исполнители" };
             var executorList = new List<Users> { emptyExecutor };
             executorList.AddRange(_allExecutors);
@@ -167,13 +147,11 @@ namespace HouseManagement.Pages
             ExecutorFilterComboBox.ItemsSource = executorList;
             ExecutorFilterComboBox.SelectedItem = emptyExecutor;
 
-            // Загружаем список заявителей (жители - роль 4)
             _allRequesters = context.Users
                 .Where(u => u.RoleId == 4)
                 .OrderBy(u => u.FullName)
                 .ToList();
 
-            // Добавляем пустой элемент
             var emptyRequester = new Users { UserId = 0, FullName = "Все заявители" };
             var requesterList = new List<Users> { emptyRequester };
             requesterList.AddRange(_allRequesters);
@@ -184,7 +162,6 @@ namespace HouseManagement.Pages
 
         private void LoadAllAddresses(Entities context)
         {
-            // Загружаем все уникальные адреса зданий
             _allAddresses = context.Buildings
                 .OrderBy(b => b.Address)
                 .Select(b => new BuildingAddressViewModel
@@ -194,7 +171,6 @@ namespace HouseManagement.Pages
                 })
                 .ToList();
 
-            // Заполняем комбобокс адресов
             AddressFilterComboBox.Items.Clear();
             AddressFilterComboBox.Items.Add(new ComboBoxItem
             {
@@ -218,7 +194,6 @@ namespace HouseManagement.Pages
         {
             if (_mainWindow.CurrentUser == null) return;
 
-            // Загружаем адреса зданий, где у жителя есть квартиры
             _allAddresses = context.Apartments
                 .Where(a => a.OwnerUserId == _mainWindow.CurrentUser.UserId && a.BuildingId != null)
                 .Select(a => a.Buildings)
@@ -231,7 +206,6 @@ namespace HouseManagement.Pages
                 })
                 .ToList();
 
-            // Заполняем комбобокс адресов
             AddressFilterComboBox.Items.Clear();
             AddressFilterComboBox.Items.Add(new ComboBoxItem
             {
@@ -255,11 +229,11 @@ namespace HouseManagement.Pages
         {
             switch (statusId)
             {
-                case 1: // Открыта
+                case 1: 
                     return Brushes.Orange;
-                case 2: // В работе
+                case 2: 
                     return Brushes.Blue;
-                case 3: // Закрыта
+                case 3: 
                     return Brushes.Green;
                 default:
                     return Brushes.Gray;
@@ -272,7 +246,6 @@ namespace HouseManagement.Pages
 
             _filteredRequests = _allRequests.ToList();
 
-            // Фильтр по статусу
             if (_selectedStatusId.HasValue && _selectedStatusId.Value > 0)
             {
                 _filteredRequests = _filteredRequests
@@ -280,7 +253,6 @@ namespace HouseManagement.Pages
                     .ToList();
             }
 
-            // Фильтр по адресу
             if (_selectedAddressId.HasValue && _selectedAddressId.Value > 0)
             {
                 var selectedAddress = _allAddresses
@@ -294,7 +266,6 @@ namespace HouseManagement.Pages
                 }
             }
 
-            // Фильтр по исполнителю (только для сотрудников)
             if (_mainWindow.IsEmployee() && _selectedExecutorId.HasValue && _selectedExecutorId.Value > 0)
             {
                 var executorName = _allExecutors
@@ -308,7 +279,6 @@ namespace HouseManagement.Pages
                 }
             }
 
-            // Фильтр по заявителю (только для сотрудников)
             if (_mainWindow.IsEmployee() && _selectedRequesterId.HasValue && _selectedRequesterId.Value > 0)
             {
                 var requesterName = _allRequesters
@@ -322,10 +292,7 @@ namespace HouseManagement.Pages
                 }
             }
 
-            // Обновляем отображение
             HistoryDataGrid.ItemsSource = _filteredRequests;
-
-            // Обновляем заголовок с количеством заявок
             UpdateTitleWithCount();
         }
 
@@ -337,13 +304,9 @@ namespace HouseManagement.Pages
             string title = _mainWindow.IsResident() ? "Мои заявки" : "История заявок";
 
             if (filteredCount == totalCount)
-            {
                 PageTitleTextBlock.Text = $"{title} ({totalCount})";
-            }
             else
-            {
                 PageTitleTextBlock.Text = $"{title} ({filteredCount} из {totalCount})";
-            }
         }
 
         private void StatusFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)

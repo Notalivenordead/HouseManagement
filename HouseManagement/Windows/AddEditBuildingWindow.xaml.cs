@@ -26,9 +26,7 @@ namespace HouseManagement.Windows
             WindowTitleTextBlock.Text = _isEditMode ? "Редактирование адреса" : "Добавление нового адреса";
 
             if (_isEditMode)
-            {
                 ApartmentCountGrid.Visibility = Visibility.Visible;
-            }
         }
 
         private void LoadData()
@@ -91,7 +89,6 @@ namespace HouseManagement.Windows
 
                     if (_isEditMode)
                     {
-                        // Редактирование существующего адреса
                         building = context.Buildings.Find(_building.BuildingId);
                         if (building == null)
                         {
@@ -101,7 +98,6 @@ namespace HouseManagement.Windows
                     }
                     else
                     {
-                        // Создание нового адреса
                         building = new Buildings();
                         context.Buildings.Add(building);
                     }

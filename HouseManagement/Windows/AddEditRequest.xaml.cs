@@ -43,14 +43,10 @@ namespace HouseManagement.Windows
 
         private void InitializeWindow()
         {
-            // Настраиваем заголовок окна
             WindowTitleTextBlock.Text = _isEditMode ? "Редактирование заявки" : "Создание новой заявки";
 
-            // Показываем кнопку удаления в режиме редактирования для всех ролей
-            // Жители могут удалять только свои заявки (проверка будет при нажатии)
             DeleteButton.Visibility = _isEditMode ? Visibility.Visible : Visibility.Collapsed;
 
-            // Настраиваем видимость элементов в зависимости от роли пользователя
             bool isEmployee = _mainWindow.IsEmployee();
             bool isResident = _mainWindow.IsResident();
 
@@ -75,8 +71,6 @@ namespace HouseManagement.Windows
             }
             else if (isResident)
             {
-                // Для жителей:
-                // 1. Скрываем поле ответственного
                 AssignedUserGrid.Visibility = Visibility.Collapsed;
                 ReadOnlyInfoGrid.Visibility = Visibility.Collapsed;
 
@@ -107,40 +101,20 @@ namespace HouseManagement.Windows
             {
                 using (var context = new Entities())
                 {
-                    // Загружаем список всех жителей и сохраняем для фильтрации
                     LoadAllResidents(context);
-
-                    // Загружаем список адресов и сохраняем для фильтрации
                     LoadAddresses(context);
-
-                    // Загружаем список сотрудников (только для админа/руководителя/сотрудника)
                     if (_mainWindow.IsEmployee())
-                    {
                         LoadEmployees(context);
-                    }
 
-                    // Если это режим редактирования, заполняем поля
                     if (_isEditMode)
-                    {
                         LoadRequestData(context);
-                    }
                     else
                     {
-                        // Для новой заявки устанавливаем значения по умолчанию
                         if (_mainWindow.IsResident() && _mainWindow.CurrentUser != null)
-                        {
-                            // Автовыбор текущего жителя и его квартиры
                             SetupResidentDefaultValues(context);
-                        }
                         else if (!_mainWindow.IsResident() && _allAddresses.Any())
-                        {
-                            // Для сотрудников: при создании новой заявки автоматически фильтруем жителей
-                            // по первой выбранной квартире
                             SetupEmployeeDefaultValues(context);
-                        }
-
-                        // Устанавливаем статус по умолчанию
-                        UpdateStatusText(1); // По умолчанию "Открыта"
+                        UpdateStatusText(1);
                     }
                 }
             }

@@ -17,10 +17,7 @@ namespace HouseManagement.Pages
             LoginTextBox.Focus();
         }
 
-        private void LoginButton_Click(object sender, RoutedEventArgs e)
-        {
-            AttemptLogin();
-        }
+        private void LoginButton_Click(object sender, RoutedEventArgs e) => AttemptLogin();
 
         private void AttemptLogin()
         {
@@ -52,9 +49,7 @@ namespace HouseManagement.Pages
                         .FirstOrDefault(u => u.Login == login && u.Password == password);
 
                     if (user != null)
-                    {
                         _mainWindow.LoginUser(user);
-                    }
                     else
                     {
                         _mainWindow.ShowError("Неверный логин или пароль.", "Ошибка авторизации");
@@ -78,22 +73,13 @@ namespace HouseManagement.Pages
         private void LoginTextBox_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Enter)
-            {
                 PasswordBox.Focus();
-            }
         }
 
         private void PasswordBox_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Enter)
-            {
                 AttemptLogin();
-            }
-        }
-
-        private void PasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
-        {
-            // Можно добавить валидацию пароля
         }
     }
 }

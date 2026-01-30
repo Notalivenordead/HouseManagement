@@ -19,14 +19,9 @@ namespace HouseManagement.Pages
             _mainWindow = mainWindow;
 
             if (!_mainWindow.IsResident())
-            {
-                // Если пользователь не житель, показываем сообщение
                 ShowResidentOnlyMessage();
-            }
             else
-            {
                 LoadDebts();
-            }
         }
 
         private void ShowResidentOnlyMessage()
@@ -60,7 +55,6 @@ namespace HouseManagement.Pages
                 {
                     if (_mainWindow.CurrentUser == null) return;
 
-                    // Находим квартиру жителя
                     var apartment = context.Apartments
                         .Include("Buildings")
                         .Include("Debts")
@@ -68,14 +62,11 @@ namespace HouseManagement.Pages
 
                     if (apartment != null)
                     {
-                        // Сохраняем информацию о квартире
                         _apartmentAddress = apartment.Buildings?.Address ?? "Адрес не указан";
                         _apartmentNumber = apartment.ApartmentNumber;
 
-                        // Отображаем информацию о квартире
                         ApartmentInfoTextBlock.Text = $"{_apartmentAddress}, квартира {_apartmentNumber}";
 
-                        // Находим долги для квартиры
                         var debt = apartment.Debts?.FirstOrDefault();
                         if (debt != null)
                         {
@@ -84,7 +75,6 @@ namespace HouseManagement.Pages
                         }
                         else
                         {
-                            // Если запись о долгах не найдена, создаем новую
                             debt = new Debts
                             {
                                 ApartmentId = apartment.ApartmentId,
@@ -95,12 +85,10 @@ namespace HouseManagement.Pages
                             context.SaveChanges();
                         }
 
-                        // Обновляем отображение
                         UpdateDebtDisplay();
                     }
                     else
                     {
-                        // Если у жителя нет квартиры
                         ApartmentInfoTextBlock.Text = "У вас не назначена квартира";
                         WaterDebtTextBlock.Text = "0 руб.";
                         ElectricityDebtTextBlock.Text = "0 руб.";
@@ -116,22 +104,16 @@ namespace HouseManagement.Pages
 
         private void UpdateDebtDisplay()
         {
-            // Форматируем суммы
             WaterDebtTextBlock.Text = $"{_waterDebt:N2} руб.";
             ElectricityDebtTextBlock.Text = $"{_electricityDebt:N2} руб.";
 
             decimal totalDebt = _waterDebt + _electricityDebt;
             TotalDebtTextBlock.Text = $"{totalDebt:N2} руб.";
 
-            // Изменяем цвет текста в зависимости от суммы долга
             if (totalDebt > 10000)
-            {
                 TotalDebtTextBlock.Foreground = System.Windows.Media.Brushes.DarkRed;
-            }
             else if (totalDebt > 5000)
-            {
                 TotalDebtTextBlock.Foreground = System.Windows.Media.Brushes.Red;
-            }
             else if (totalDebt == 0)
             {
                 TotalDebtTextBlock.Foreground = System.Windows.Media.Brushes.Green;

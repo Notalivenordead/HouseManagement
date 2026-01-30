@@ -1,12 +1,8 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:HouseManagement.Converters">
 
-    <!-- Цвета из руководства по стилю -->
-    <!-- Основной фон: белый -->
     <Color x:Key="PrimaryBackgroundColor">#FFFFFFFF</Color>
-    <!-- Дополнительный фон: #F4E8D3 -->
     <Color x:Key="SecondaryBackgroundColor">#FFF4E8D3</Color>
-    <!-- Цвет для акцента/внимания: #67BA80 -->
     <Color x:Key="AccentColor">#FF67BA80</Color>
 
     <!-- Кисти на основе цветов -->
